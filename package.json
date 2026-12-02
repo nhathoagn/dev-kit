@@ -1,0 +1,13 @@
+{
+  "name": "@devkit/react-agent-kit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-contained ReactJS & TypeScript engineering dev-kit plugin for Antigravity (agy), Claude Code (claude), and Oh-My-Pi (omp).",
+  "omp": {
+    "skills": ["./skills"],
+    "rules": ["./rules/AGENTS.md"]
+  },
+  "scripts": {
+    "test": "node --test scripts/guards.test.mjs"
+  }
+}

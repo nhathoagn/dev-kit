@@ -1,0 +1,8 @@
+{
+  "name": "dev-kit",
+  "version": "1.0.0",
+  "description": "Self-contained ReactJS & TypeScript engineering dev-kit distilled from 15 top open-source codebases and 861 agent/rule/skill files. Compatible with Antigravity (agy), Claude Code (claude), and Oh-My-Pi (omp).",
+  "author": {
+    "name": "Nhat Hoang"
+  }
+}

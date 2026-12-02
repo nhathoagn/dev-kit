@@ -1,0 +1,29 @@
+---
+name: react-architecture
+description: >-
+  Guides ReactJS and TypeScript application architecture, folder layout, module boundaries,
+  monorepo decomposition, and vertical-slice design. Use when starting a new React project,
+  refactoring directory structure, choosing between single-app vs monorepo, or designing
+  plugin/DI boundaries.
+---
+
+# React Architecture & Module Boundaries
+
+Distilled from 15 open-source React codebases (`bulletproof-react`, `twenty`, `posthog`, `cal.com`, `plane`, `dub`, `excalidraw`, `appsmith`, `backstage`, `grafana`, `kibana`, `AFFiNE`, `gutenberg`, `mantine`, `ui`).
+
+## Steps
+
+1. **Select the right complexity tier** (avoid over-engineering):
+   - **1 app, 1–3 devs (CRUD / standard dashboard):** Feature-based SPA (`src/app/` composing independent `src/features/<domain>/` + shared `src/components/`, `src/lib/`).
+   - **1 complex app, 4–15 devs (heavy state / analytics / editor):** Modular domain folders (`modules/<domain>/` or `scenes/<domain>/`) separating logic (`*Logic.ts`, hooks, or pure TS services) from JSX views.
+   - **2+ apps or shared SDK/UI kit:** Monorepo (`pnpm` + `Turborepo` or `Nx`) with `apps/` (`web`, `admin`, `docs`) and `packages/` (`ui`, `features/*`, `services`, `types`).
+   - **Multi-team platform / 3rd-party plugins / multi-target (Web + Electron + Mobile):** Core runtime + DI (`ApiRef`, `Framework.scope`) + lazy plugin extensions, keeping core business logic 100% React-free.
+2. **Enforce feature boundaries & vertical slices:**
+   - Organize by domain vertical slice, not horizontal technical layers (`controllers/`, `services/`, `repositories/`).
+   - Never import into another feature's `internal/` files; cross boundaries only via public entrypoints or compose multi-feature flows at the route/app shell layer.
+   - Enforce boundaries mechanically with ESLint `zones`, Oxlint `boundaries`/`no-cycle`, `knip` (dead code), and `syncpack` (workspace version alignment).
+3. **Consult deep references on demand:**
+   - Decision tree, 3 blueprints, and 5 over-engineering traps: [blueprints-and-tradeoffs.md](./references/blueprints-and-tradeoffs.md)
+   - Directory maps & boundary models across 15 repos: [folder-maps-15-repos.md](./references/folder-maps-15-repos.md)
+   - Four concrete vertical-slice walkthroughs: [vertical-slices.md](./references/vertical-slices.md)
+   - Root tooling, linters, TS `references`, and monorepo setups: [tooling-and-monorepo.md](./references/tooling-and-monorepo.md)
