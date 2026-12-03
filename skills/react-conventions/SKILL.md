@@ -21,6 +21,8 @@ Production house rules and automated linter templates synthesized from `twenty`,
    - Prefer event handlers, derived values, or dedicated state logic over `useEffect` for state synchronization.
    - Avoid blanket `index.ts` barrel imports when subpath imports preserve tree-shaking and prevent circular dependencies.
    - Bound HTTP input schemas (`maxLength` / `maxSize` / `.max()`) to prevent unbounded-input DoS.
+   - Define a single Form Validation & Error Surface contract per form (FE vs BE boundary, no stacked duplicate FE+BE error blocks, map server 422 field errors to field highlights, single source for error titles).
+   - Before adding screen-specific props or branches to shared UI primitives (`components/ui/` or shared `components/`), check existing props and grep all callers for blast radius.
 2. **Consult detailed house rules, performance & review checklists:**
    - Full React/TS convention guide: [ts-react-house-rules.md](./references/ts-react-house-rules.md)
    - JS/TS/CSS performance, O(n²) avoidance & bundle-size checklist: [performance-checklist.md](./references/performance-checklist.md)

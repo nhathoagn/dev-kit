@@ -5,6 +5,8 @@ Synthesized from `cal.com` (`quality-error-handling.md`, `architecture-circular-
 ## 1. Error Handling Patterns (`cal.com`)
 - **Contextual, actionable errors:** Always include relevant entity IDs, inputs, or state in error messages (e.g., `Unable to create booking: user ${userId} has no available slots for ${date}` instead of generic `"Booking failed"`).
 - **Decouple domain errors from transport layers:** Keep `features/*` and `services/*` decoupled from HTTP/tRPC/GraphQL frameworks—throw typed domain errors (`ErrorWithCode` / custom domain error classes) inside services and map them to HTTP/RPC status codes only at the controller/router boundary.
+- **Form Validation & Error Surface Contract:** Define one validation boundary per field (what FE checks on blur/submit vs what BE owns) so FE and BE never emit stacked duplicate error blocks for the same submit; map server 422 field errors to the matching field highlight and derive error titles from a single source of truth.
+- **Shared UI Boundary Check:** Before adding a screen-specific prop, flag, or conditional branch to shared UI primitives (`components/ui/` or shared `components/`), check existing props/hooks and grep all callers to assess blast radius.
 
 ## 2. Acyclic Dependency Hierarchy (`cal.com`)
 Keep the module dependency graph strictly one-directional (never introduce circular dependencies between layers or packages):

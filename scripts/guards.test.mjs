@@ -4,8 +4,10 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import devKitGuards, { handleToolCall } from '../extensions/dev-kit-guards.mjs';
 import { evaluateGeneratedFile } from './guard-generated-files.mjs';
 import { evaluateGitPush } from './guard-git-push.mjs';
+import { buildRulesContext } from './inject-rules.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -173,4 +175,73 @@ test('guard CLIs handle Claude Code stdin and CLAUDE_PLUGIN_ROOT fallback', () =
     runHookCli('guard-generated-files.mjs', '{bad json', { CLAUDE_PLUGIN_ROOT: '/tmp/dev-kit' }),
     {},
   );
+});
+
+test('inject-rules builds SessionStart additionalContext from rules/AGENTS.md', () => {
+  const res = buildRulesContext();
+  assert.equal(res.hookSpecificOutput.hookEventName, 'SessionStart');
+  assert.match(res.hookSpecificOutput.additionalContext, /Dev-Kit Engineering Rules/);
+  assert.match(res.hookSpecificOutput.additionalContext, /Rule of Two/);
+  assert.deepEqual(buildRulesContext('/nonexistent/AGENTS.md'), {});
+});
+
+test('inject-rules CLI handles SessionStart and malformed stdin', () => {
+  const res = runHookCli('inject-rules.mjs', { hook_event_name: 'SessionStart' });
+  assert.equal(res.hookSpecificOutput.hookEventName, 'SessionStart');
+  assert.match(res.hookSpecificOutput.additionalContext, /Dev-Kit Engineering Rules/);
+
+  const badRes = runHookCli('inject-rules.mjs', '{not-json');
+  assert.equal(badRes.hookSpecificOutput.hookEventName, 'SessionStart');
+});
+
+test('omp extension registers tool_call and delegates to dev-kit guards', () => {
+  const registered = [];
+  devKitGuards({
+    on(eventName, handler) {
+      registered.push([eventName, handler]);
+    },
+  });
+  assert.equal(registered.length, 1);
+  assert.equal(registered[0][0], 'tool_call');
+  assert.equal(registered[0][1], handleToolCall);
+
+  assert.equal(handleToolCall({ toolName: 'bash', input: { command: 'git status' } }), undefined);
+  assert.equal(handleToolCall({ toolName: 'edit', input: { path: 'src/app.tsx' } }), undefined);
+  assert.equal(
+    handleToolCall({
+      parentToolCallId: 'parent-1',
+      toolName: 'bash',
+      input: { command: 'git push --force origin main' },
+    }),
+    undefined,
+  );
+
+  const pushBlock = handleToolCall({
+    toolName: 'bash',
+    input: { command: 'git push origin feat/x' },
+  });
+  assert.equal(pushBlock.block, true);
+  assert.match(pushBlock.reason, /git push/);
+
+  const forceBlock = handleToolCall({
+    toolName: 'bash',
+    input: { command: 'git push --force origin main' },
+  });
+  assert.equal(forceBlock.block, true);
+  assert.match(forceBlock.reason, /disallowed/);
+
+  for (const toolName of ['edit', 'write', 'ast_edit']) {
+    const genBlock = handleToolCall({
+      toolName,
+      input: { path: 'src/routes.gen.ts' },
+    });
+    assert.equal(genBlock.block, true, `Expected block for ${toolName}`);
+    assert.ok(genBlock.reason);
+  }
+
+  const poBlock = handleToolCall({
+    toolName: 'edit',
+    input: { file_path: 'src/locales/vi.po' },
+  });
+  assert.equal(poBlock.block, true);
 });

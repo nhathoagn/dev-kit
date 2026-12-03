@@ -1,6 +1,18 @@
 {
-  "description": "dev-kit PreToolUse safety guards for git push and auto-generated files",
+  "description": "dev-kit SessionStart rules injection and PreToolUse safety guards for git push and auto-generated files",
   "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/inject-rules.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Bash",

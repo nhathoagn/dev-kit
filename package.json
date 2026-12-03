@@ -5,7 +5,8 @@
   "description": "Self-contained ReactJS & TypeScript engineering dev-kit plugin for Antigravity (agy), Claude Code (claude), and Oh-My-Pi (omp).",
   "omp": {
     "skills": ["./skills"],
-    "rules": ["./rules/AGENTS.md"]
+    "rules": ["./rules/AGENTS.md"],
+    "extensions": ["./extensions/dev-kit-guards.mjs"]
   },
   "scripts": {
     "test": "node --test scripts/guards.test.mjs"

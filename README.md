@@ -54,7 +54,7 @@ Compatible with **Antigravity (`agy`)**, **Claude Code (`claude`)**, and **Oh-My
 
 ### 3. Oh-My-Pi (`omp`)
 
-- Point `omp` to this package directory (uses `package.json#omp.skills` and `package.json#omp.rules`), or copy `skills/` and `rules/AGENTS.md` into your workspace's `.agents/` directory.
+- Point `omp` to this package directory (uses `package.json#omp.skills`, `package.json#omp.rules`, and `package.json#omp.extensions`), or copy `skills/` and `rules/AGENTS.md` into your workspace's `.agents/` directory.
 
 ---
 
@@ -66,12 +66,14 @@ npm test
 node --test scripts/guards.test.mjs
 ```
 
-### Active Guard Hooks (`hooks.json` / `hooks/hooks.json`)
+### Active Guard Hooks (`hooks.json` / `hooks/hooks.json` / `extensions/dev-kit-guards.mjs`)
 
-Both Antigravity (`hooks.json`) and Claude Code (`hooks/hooks.json`) run the same two `PreToolUse` guard scripts:
+Antigravity (`hooks.json`), Claude Code (`hooks/hooks.json`), and Oh-My-Pi (`extensions/dev-kit-guards.mjs`) run the same two guard rules:
 
 - **`guard-git-push` (`PreToolUse` on `run_command` / `Bash`):**
   - Blocks (`deny`) force-pushing to `main` / `master`.
   - Forces confirmation (`force_ask` in Antigravity, `ask` in Claude Code) on any `git push`.
 - **`guard-generated-files` (`PreToolUse` on `edit_file|write_file` / `Edit|Write|MultiEdit`):**
   - Prompts (`ask`) before editing auto-generated files (`*.gen.ts`, `*.gen.tsx`, `*logicType.ts`, `locales/generated/*`, `*.po`, `*/generated/*`).
+- **`inject-rules` (`SessionStart` in Claude Code `hooks/hooks.json`):**
+  - Automatically injects `rules/AGENTS.md` into Claude Code sessions so both Antigravity (via native `rules/`) and Claude Code apply the rules without manual copying.
