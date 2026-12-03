@@ -10,8 +10,10 @@ Compatible with **Antigravity (`agy`)**, **Claude Code (`claude`)**, and **Oh-My
 
 - `plugin.json` — Antigravity native plugin manifest
 - `.claude-plugin/plugin.json` — Claude Code plugin manifest
+- `.claude-plugin/marketplace.json` — Claude Code marketplace catalog (`dev-kit@dev-kit`)
 - `package.json` — Oh-My-Pi (`omp`) / npm package metadata
 - `hooks.json` — Antigravity root lifecycle hooks (`PreToolUse` safety guards)
+- `hooks/hooks.json` — Claude Code lifecycle hooks (`PreToolUse` safety guards)
 - `rules/AGENTS.md` — Consolidated always-on house rules (< 4 KB)
 - `scripts/` — Guard scripts (`guard-git-push.mjs`, `guard-generated-files.mjs`) + `node --test` suite
 - `skills/` — 6 progressive-disclosure skills + ready-to-use linter/template resources & 861-file OSS reference compendium:
@@ -35,7 +37,16 @@ Compatible with **Antigravity (`agy`)**, **Claude Code (`claude`)**, and **Oh-My
 
 ### 2. Claude Code (`claude`)
 
-- Load directly from a local path or install via `.claude-plugin/plugin.json`:
+- **One-step install (Claude Code 2.1.275+):**
+  ```bash
+  /plugin install dev-kit --marketplace nhathoagn/dev-kit
+  ```
+- **CLI two-step install:**
+  ```bash
+  claude plugin marketplace add nhathoagn/dev-kit
+  claude plugin install dev-kit@dev-kit
+  ```
+- **Load directly from a local clone:**
   ```bash
   claude --plugin-dir /path/to/dev-kit
   ```
@@ -55,10 +66,12 @@ npm test
 node --test scripts/guards.test.mjs
 ```
 
-### Active Guard Hooks (`hooks.json`)
+### Active Guard Hooks (`hooks.json` / `hooks/hooks.json`)
 
-- **`guard-git-push` (`PreToolUse` on `run_command`):**
+Both Antigravity (`hooks.json`) and Claude Code (`hooks/hooks.json`) run the same two `PreToolUse` guard scripts:
+
+- **`guard-git-push` (`PreToolUse` on `run_command` / `Bash`):**
   - Blocks (`deny`) force-pushing to `main` / `master`.
-  - Forces confirmation (`force_ask`) on any `git push`.
-- **`guard-generated-files` (`PreToolUse` on `edit_file|write_file`):**
+  - Forces confirmation (`force_ask` in Antigravity, `ask` in Claude Code) on any `git push`.
+- **`guard-generated-files` (`PreToolUse` on `edit_file|write_file` / `Edit|Write|MultiEdit`):**
   - Prompts (`ask`) before editing auto-generated files (`*.gen.ts`, `*.gen.tsx`, `*logicType.ts`, `locales/generated/*`, `*.po`, `*/generated/*`).

@@ -9,12 +9,13 @@ import { evaluateGitPush } from './guard-git-push.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-function runHookCli(scriptName, payloadOrRaw) {
+function runHookCli(scriptName, payloadOrRaw, extraEnv) {
   const input =
     typeof payloadOrRaw === 'string' ? payloadOrRaw : JSON.stringify(payloadOrRaw);
   const out = execFileSync('node', [path.join(__dirname, scriptName)], {
     input,
     encoding: 'utf8',
+    env: extraEnv ? { ...process.env, ...extraEnv } : process.env,
   });
   return JSON.parse(out.trim());
 }
@@ -96,4 +97,80 @@ test('guard-generated-files CLI handles valid and malformed stdin', () => {
   assert.deepEqual(runHookCli('guard-generated-files.mjs', '{bad json'), {
     decision: 'allow',
   });
+});
+
+test('guard-git-push handles Claude Code Bash payloads', () => {
+  assert.deepEqual(
+    evaluateGitPush({
+      hook_event_name: 'PreToolUse',
+      tool_name: 'Bash',
+      tool_input: { command: 'git status' },
+    }),
+    {},
+  );
+
+  const pushRes = evaluateGitPush({
+    hook_event_name: 'PreToolUse',
+    tool_name: 'Bash',
+    tool_input: { command: 'git push origin feat/new-ui' },
+  });
+  assert.equal(pushRes.hookSpecificOutput.hookEventName, 'PreToolUse');
+  assert.equal(pushRes.hookSpecificOutput.permissionDecision, 'ask');
+  assert.ok(pushRes.hookSpecificOutput.permissionDecisionReason);
+
+  for (const branch of ['main', 'master']) {
+    const forceRes = evaluateGitPush({
+      hook_event_name: 'PreToolUse',
+      tool_name: 'Bash',
+      tool_input: { command: `git push --force origin ${branch}` },
+    });
+    assert.equal(forceRes.hookSpecificOutput.hookEventName, 'PreToolUse');
+    assert.equal(forceRes.hookSpecificOutput.permissionDecision, 'deny');
+    assert.ok(forceRes.hookSpecificOutput.permissionDecisionReason);
+  }
+});
+
+test('guard-generated-files handles Claude Code Edit and Write payloads', () => {
+  assert.deepEqual(
+    evaluateGeneratedFile({
+      hook_event_name: 'PreToolUse',
+      tool_name: 'Edit',
+      tool_input: { file_path: '/repo/src/app.tsx' },
+    }),
+    {},
+  );
+
+  const genRes = evaluateGeneratedFile({
+    hook_event_name: 'PreToolUse',
+    tool_name: 'Write',
+    tool_input: { file_path: '/repo/src/routes.gen.ts' },
+  });
+  assert.equal(genRes.hookSpecificOutput.hookEventName, 'PreToolUse');
+  assert.equal(genRes.hookSpecificOutput.permissionDecision, 'ask');
+  assert.ok(genRes.hookSpecificOutput.permissionDecisionReason);
+});
+
+test('guard CLIs handle Claude Code stdin and CLAUDE_PLUGIN_ROOT fallback', () => {
+  const pushCliRes = runHookCli('guard-git-push.mjs', {
+    hook_event_name: 'PreToolUse',
+    tool_name: 'Bash',
+    tool_input: { command: 'git push origin dev' },
+  });
+  assert.equal(pushCliRes.hookSpecificOutput.permissionDecision, 'ask');
+
+  const genCliRes = runHookCli('guard-generated-files.mjs', {
+    hook_event_name: 'PreToolUse',
+    tool_name: 'Write',
+    tool_input: { file_path: '/repo/src/routes.gen.ts' },
+  });
+  assert.equal(genCliRes.hookSpecificOutput.permissionDecision, 'ask');
+
+  assert.deepEqual(
+    runHookCli('guard-git-push.mjs', 'not-valid-json', { CLAUDE_PLUGIN_ROOT: '/tmp/dev-kit' }),
+    {},
+  );
+  assert.deepEqual(
+    runHookCli('guard-generated-files.mjs', '{bad json', { CLAUDE_PLUGIN_ROOT: '/tmp/dev-kit' }),
+    {},
+  );
 });

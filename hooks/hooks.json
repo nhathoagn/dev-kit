@@ -1,0 +1,27 @@
+{
+  "description": "dev-kit PreToolUse safety guards for git push and auto-generated files",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/guard-git-push.mjs\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/guard-generated-files.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

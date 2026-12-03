@@ -1,0 +1,14 @@
+{
+  "name": "dev-kit",
+  "owner": {
+    "name": "Nhat Hoang"
+  },
+  "plugins": [
+    {
+      "name": "dev-kit",
+      "source": "./",
+      "description": "Self-contained ReactJS & TypeScript engineering dev-kit distilled from 15 top open-source codebases (architecture, conventions, design system, testing, agent rules authoring, and 861-file OSS lookup).",
+      "version": "1.0.0"
+    }
+  ]
+}
