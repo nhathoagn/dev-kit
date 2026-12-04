@@ -20,10 +20,12 @@ Distilled from 15 open-source React codebases (`bulletproof-react`, `twenty`, `p
    - **Multi-team platform / 3rd-party plugins / multi-target (Web + Electron + Mobile):** Core runtime + DI (`ApiRef`, `Framework.scope`) + lazy plugin extensions, keeping core business logic 100% React-free.
 2. **Enforce feature boundaries & vertical slices:**
    - Organize by domain vertical slice, not horizontal technical layers (`controllers/`, `services/`, `repositories/`).
-   - Never import into another feature's `internal/` files; cross boundaries only via public entrypoints or compose multi-feature flows at the route/app shell layer.
+   - Never import into another feature's `internal/` files or across sibling screens/pages (`pages/{group}/{sidA}` -> `{sidB}`); cross boundaries only via public entrypoints, compose multi-feature flows at the route/app shell layer, and promote lookup popups/components shared by 2+ screens to `shared/` or `components/`.
+   - Keep standard screens compact (6–12 files) and preserve or reduce total file count when refactoring large screens (>60 fields) instead of shattering into dozens of `<50`-line files.
    - Enforce boundaries mechanically with ESLint `zones`, Oxlint `boundaries`/`no-cycle`, `knip` (dead code), and `syncpack` (workspace version alignment).
 3. **Consult deep references on demand:**
    - Decision tree, 3 blueprints, and 5 over-engineering traps: [blueprints-and-tradeoffs.md](./references/blueprints-and-tradeoffs.md)
    - Directory maps & boundary models across 15 repos: [folder-maps-15-repos.md](./references/folder-maps-15-repos.md)
    - Four concrete vertical-slice walkthroughs: [vertical-slices.md](./references/vertical-slices.md)
    - Root tooling, linters, TS `references`, and monorepo setups: [tooling-and-monorepo.md](./references/tooling-and-monorepo.md)
+   - Large screen & complex form organization rules: [large-screen-organization.md](../react-conventions/references/large-screen-organization.md)

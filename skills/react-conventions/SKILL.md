@@ -2,9 +2,10 @@
 name: react-conventions
 description: >-
   Enforces production React and TypeScript 5.x coding conventions, hook/state discipline,
-  barrel-import avoidance, comment hygiene, input-schema bounds, and linter boundary setup.
-  Use when writing or reviewing React/TS code, eliminating anti-patterns, or configuring
-  ESLint, Oxlint, or Biome in a project.
+  large screen and complex form organization, barrel-import avoidance, comment hygiene,
+  input-schema bounds, and linter boundary setup. Use when writing or reviewing React/TS
+  code, organizing complex screens/forms, eliminating anti-patterns, or configuring ESLint,
+  Oxlint, or Biome in a project.
 ---
 
 # React & TypeScript Conventions
@@ -18,7 +19,10 @@ Production house rules and automated linter templates synthesized from `twenty`,
    - Prefer `type` over `interface` (except extending external interfaces), union literals over `enum`, and explicit `import type`.
    - Use TS 5.x idioms where appropriate (`satisfies`, `const` type parameters, `NoInfer<T>`, `using`, `Promise.withResolvers`), avoiding `enum` when `erasableSyntaxOnly` is enabled.
    - Never silence errors with `any`, `@ts-ignore`, `@ts-expect-error`, or `eslint-disable` / `oxlint-disable`.
-   - Prefer event handlers, derived values, or dedicated state logic over `useEffect` for state synchronization.
+   - Prefer event handlers, derived values, or dedicated state logic over `useEffect` for state synchronization; ban `useWatch`/`useEffect` with "skip first render" refs when direct event handlers work.
+   - Keep large screens & complex forms top-to-bottom readable: `index.tsx` (~150–200 lines) in user-action order with a 3–5 line `//` signpost comment for non-obvious constraints, contiguous pure sequential functions for multi-step button flows, and flat `mode` unions over mutually exclusive booleans.
+   - Co-locate `applyX`/`clearX` derived-field pairs (naming submit-only cleanups `sanitizeOnSubmit`/`build*SavePayload`), guard async form lookups against stale responses (ticket/abort + record key check) and concurrent writes (single-flight), group `> 6–8` child props by role (never hide server data in Context/Zustand), and isolate `useWatch`/popup state inside non-exported private sub-components within the same panel file.
+   - Wrap magic literal codes in `UPPER_SNAKE` (`as const`) and named domain predicates (`helpers/*-rules.ts`); ban empty naming words (`Manage`, `Process`, `Handler`, `Common`, `Misc`, `Data`) and BE/infra terminology collisions.
    - Avoid blanket `index.ts` barrel imports when subpath imports preserve tree-shaking and prevent circular dependencies.
    - Bound HTTP input schemas (`maxLength` / `maxSize` / `.max()`) to prevent unbounded-input DoS.
    - Define a single Form Validation & Error Surface contract per form (FE vs BE boundary, no stacked duplicate FE+BE error blocks, map server 422 field errors to field highlights, single source for error titles).
@@ -27,6 +31,7 @@ Production house rules and automated linter templates synthesized from `twenty`,
    - Full React/TS convention guide: [ts-react-house-rules.md](./references/ts-react-house-rules.md)
    - JS/TS/CSS performance, O(n²) avoidance & bundle-size checklist: [performance-checklist.md](./references/performance-checklist.md)
    - Error handling, acyclic dependency hierarchy & code review checklist: [error-handling-and-review.md](./references/error-handling-and-review.md)
+   - Large screen & complex form organization rules: [large-screen-organization.md](./references/large-screen-organization.md)
 3. **Bootstrap project linting & boundaries:**
    - Copy the appropriate starter config from `./resources/` into the target project root and adapt paths:
      - ESLint flat config with feature `zones` & `no-cycle`: [eslint.boundaries.config.mjs](./resources/eslint.boundaries.config.mjs)

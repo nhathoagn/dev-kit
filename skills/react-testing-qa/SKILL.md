@@ -13,7 +13,7 @@ Testing strategies and quality gates synthesized from `grafana`, `appsmith`, `pl
 ## Steps
 
 1. **Choose the right test layer:**
-   - **Pure business logic / state modules:** Unit-test logic directly without mounting JSX when state lives outside React (e.g., pure TS services, Kea logics, Redux reducers/sagas). Commit pure-helper unit tests (`helpers/` calculations, state transitions, normalization) covering boundary inputs (`""`, `"0"`, negative, decimals, malformed strings, `null`/`undefined`) instead of running throwaway scripts and deleting them.
+   - **Pure business logic / state modules:** Unit-test logic directly without mounting JSX when state lives outside React (e.g., pure TS services, Kea logics, Redux reducers/sagas). Commit pure-helper unit tests (`helpers/` calculations, state transitions, normalization) covering boundary inputs (`""`, `"0"`, negative, decimals, malformed strings, `null`/`undefined`) instead of running throwaway scripts and deleting them. Every `helpers/*-rules.ts` and `helpers/*-submit-plan.ts` containing branching/edge cases must have a `*.test.ts` file (placed at the repo's standard test path) with test case names written as clear business sentences.
    - **React components:** Test user-visible behavior via Testing Library (`getByRole`, `getByText`, `@testing-library/user-event`), never internal state or CSS/DOM implementation details.
    - **UI primitives & complex states:** Add Storybook stories for visual states alongside component tests.
    - **End-to-End flows:** Use stable semantic/test-id selectors (`data-testid` / e2e selectors) and Page Object Models (POM); distinguish product bugs from test-selector/wait bugs before rewriting assertions.
