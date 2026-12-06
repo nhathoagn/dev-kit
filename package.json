@@ -1,14 +1,23 @@
 {
   "name": "@devkit/react-agent-kit",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Self-contained ReactJS & TypeScript engineering dev-kit plugin for Antigravity (agy), Claude Code (claude), and Oh-My-Pi (omp).",
+  "description": "Self-contained ReactJS & TypeScript engineering dev-kit distilled from 15 top open-source codebases (architecture, conventions, design system, testing, agent rules authoring, and 861-file OSS lookup). Compatible with Antigravity (agy), Claude Code (claude), and Oh-My-Pi (omp).",
+  "author": {
+    "name": "Nhat Hoang"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nhathoagn/dev-kit.git"
+  },
   "omp": {
     "skills": ["./skills"],
     "rules": ["./rules/AGENTS.md"],
     "extensions": ["./extensions/dev-kit-guards.mjs"]
   },
   "scripts": {
-    "test": "node --test scripts/guards.test.mjs"
+    "test": "node --test scripts/guards.test.mjs",
+    "lint": "node scripts/validate-plugin.mjs",
+    "typecheck": "node --check scripts/guard-git-push.mjs && node --check scripts/guard-generated-files.mjs && node --check scripts/inject-rules.mjs && node --check scripts/validate-plugin.mjs && node --check scripts/guards.test.mjs && node --check extensions/dev-kit-guards.mjs"
   }
 }

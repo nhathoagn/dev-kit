@@ -23,10 +23,17 @@ api / tRPC / transport routers
 apps / web shell (highest — composes everything)
 ```
 
-## 3. Code Review Checklist (`cal.com`)
+## 3. Code Review Checklist (`cal.com` + Precedence Triage)
+- **Precedence (`Project Rules & Spec/CR > dev-kit`):** Defer to repository `AGENTS.md`/`CLAUDE.md`, domain plugins, and approved Specs/CRs. Never block merges for OSS patterns when the code follows project conventions or legacy parity (e.g., no FE unit tests by project rule, or preserving legacy form/layout structure).
+- **Severity Split:** Separate **Blocking** Spec/CR, BE-contract, and runtime safety bugs from **Non-blocking** structure/maintainability items (`prop drilling`, `inline type`, `duplicate logic`, file/naming refactors).
+- **Screen-state matrix:** On every state transition (init → data → error → recovery/rerender/postback), verify the `shown`/`hidden`/`collapsed`/`disabled` state of each region (filter, header/summary, result table, detail panel, action buttons, error banner) — never text/messages alone. Also check defaults outside `init` (HTML `checked`/`selected`/`value`, DTO, `clear`/lookup reset), hidden event fall-through (`Enter` inside `<form>` submitting implicitly), and CSS cascade at runtime (`getComputedStyle()` + global CSS) before closing a fix or a review.
 - **Control flow & JSX:**
-  - Prefer early returns (`throw` / `return` early) for null/permission checks to keep nesting shallow.
+  - Prefer early returns (`throw` / `return` early) for null/permission checks to keep nesting `< 3` levels and readable in a single pass.
   - Prefer **Composition (`children` / slots)** over deep prop drilling.
+- **Senior Clean Code Self-Check:**
+  - **Code Honesty (Command-Query Separation):** Helpers named `isValid*`, `check*`, `can*`, `has*`, or `get*` must remain pure queries—never mutate arguments, component refs, or external state inside them; comments must match actual code behavior.
+  - **Change Impact & SRP:** Keep changes isolated to the owning slice; avoid coupling unrelated flows or introducing silent regressions when modifying shared helpers.
+  - **Constructive Review:** When flagging an issue during review, state the root cause and provide a concrete fix direction or minimal example.
 - **i18n & Security:**
   - Wrap all user-facing frontend copy in localization helpers (`t(...)`); avoid hardcoding raw UI strings when i18n is configured.
   - Never return secret fields (API keys, credentials, tokens) from API responses; use explicit field selection (`select` instead of blanket `include` in ORM queries) to avoid over-fetching and data leaks.

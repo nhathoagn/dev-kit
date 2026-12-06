@@ -7,13 +7,12 @@ Synthesized from `posthog/.claude/agents/` (`code-reviewer.md`, `systematic-debu
 ## 1. Code Review Protocol (`posthog/code-reviewer`)
 Goal: ship safe, maintainable code fast while explaining **what** and **why** with minimal `diff` patches.
 
+- **Precedence Rule:** **Project Rules & Business Spec/CR > `dev-kit` general OSS checklist.** Never block merge on generic OSS conventions when code follows local project rules or legacy parity (e.g., project policy skipping FE unit tests, or preserving legacy form/layout structure).
 - **Priority Order:**
-  1. **Critical — Block:** Logic errors, security risks, data loss/corruption, breaking API changes, nullability/NPEs, unhandled errors.
-  2. **Functional — Fix Before Merge:** Missing/weak tests, poor edge-case coverage, missing error handling, architecture/pattern violations.
-  3. **Convention Violations — Fix Before Merge:** Wrong state management, naming deviations, disallowed imports.
-  4. **Performance — Flag (Non-blocking "Consider…"):** Importing full libraries instead of subpaths, fetching full lists client-side instead of paginating/searching, unmemoized heavy computation in render paths, N+1 ORM queries, unbounded payloads.
-  5. **Improvements & Style — Suggest:** Duplication, clarity, docs, formatting.
-- **Output Format:** Group findings under `Critical Issues`, `Functional Gaps`, `Convention Violations`, `Performance Notes`, `Improvements Suggested`, `Positive Observations`, and `Overall Assessment` (`Approve` | `Request Changes` | `Comment Only`) citing exact `Lxx-yy` line ranges and brief `diff` snippets.
+  1. **Tier 1 — Blocking (Business, BE Contract & Runtime Safety):** Spec/CR deviations, BE API/payload contract mismatches, logic errors, security risks, data loss/corruption, race conditions, nullability/NPEs, unhandled runtime errors.
+  2. **Tier 2 — Project-Mandated Gate Violations (Blocking only when required by project rules):** Violations of explicit repo `AGENTS.md`/`CLAUDE.md`, CI gates, or approved CR constraints.
+  3. **Tier 3 — Non-Blocking Structure, Maintainability & Performance (`Consider / Follow-up`):** `prop drilling`, `inline type`, `duplicate logic`, naming/splitting refactors, unmemoized render work, full-library imports, duplication, docs, formatting — always reported separately so priority bug-fix rounds are never diluted.
+- **Output Format:** Group findings under `Blocking Issues (Spec / BE Contract / Safety)`, `Project Gate Violations`, `Non-Blocking Structure & Maintainability`, `Performance Notes`, `Positive Observations`, and `Overall Assessment` (`Approve` | `Request Changes` | `Comment Only`) citing exact `Lxx-yy` line ranges and brief `diff` snippets.
 
 ---
 

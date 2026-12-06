@@ -37,7 +37,9 @@ function formatDecision(payload, decision, reason) {
  */
 export function evaluateGeneratedFile(payload) {
   const args = payload?.toolCall?.args ?? payload?.tool_input ?? {};
-  const targetPath = String(args.Path ?? args.path ?? args.file_path ?? '').trim();
+  const targetPath = String(
+    args.Path ?? args.TargetFile ?? args.path ?? args.file_path ?? '',
+  ).trim();
 
   if (!targetPath) {
     return formatDecision(payload, 'allow');

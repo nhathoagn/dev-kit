@@ -14,7 +14,10 @@ Production house rules and automated linter templates synthesized from `twenty`,
 
 ## Steps
 
-1. **Apply core TypeScript & React rules:**
+1. **Apply rule precedence & review triage before flagging issues:**
+   - **Rule Precedence:** **Project Rules (`AGENTS.md`/`CLAUDE.md`, repo linters/structure checks) & Business Spec/CR > `dev-kit` general OSS defaults.** Never flag generic OSS conventions as merge-blocking when a screen follows project rules or legacy parity (e.g., project policy skipping FE unit tests, or keeping legacy form/layout structure).
+   - **Severity Separation:** Always separate **Blocking** defects (Spec/CR or BE contract mismatches, data corruption, race conditions, security/runtime crashes) from **Non-blocking** structural/maintainability notes (`prop drilling`, `inline type`, `duplicate logic`, naming/file refactors) so structural suggestions do not dilute priority bug-fix rounds.
+2. **Apply core TypeScript & React rules:**
    - Strict TypeScript, functional components, named exports only (unless framework routes require default export).
    - Prefer `type` over `interface` (except extending external interfaces), union literals over `enum`, and explicit `import type`.
    - Use TS 5.x idioms where appropriate (`satisfies`, `const` type parameters, `NoInfer<T>`, `using`, `Promise.withResolvers`), avoiding `enum` when `erasableSyntaxOnly` is enabled.
@@ -27,15 +30,16 @@ Production house rules and automated linter templates synthesized from `twenty`,
    - Bound HTTP input schemas (`maxLength` / `maxSize` / `.max()`) to prevent unbounded-input DoS.
    - Define a single Form Validation & Error Surface contract per form (FE vs BE boundary, no stacked duplicate FE+BE error blocks, map server 422 field errors to field highlights, single source for error titles).
    - Before adding screen-specific props or branches to shared UI primitives (`components/ui/` or shared `components/`), check existing props and grep all callers for blast radius.
-2. **Consult detailed house rules, performance & review checklists:**
+   - Verify **screen-state matrix & Senior Clean Code invariants**: check `shown`/`hidden`/`collapsed`/`disabled` across every region on state transitions, keep nesting `< 3` levels, and enforce Code Honesty (query helpers like `isValid`/`check*`/`can*`/`get*` must not mutate inputs or external state).
+3. **Consult detailed house rules, performance & review checklists:**
    - Full React/TS convention guide: [ts-react-house-rules.md](./references/ts-react-house-rules.md)
    - JS/TS/CSS performance, O(n²) avoidance & bundle-size checklist: [performance-checklist.md](./references/performance-checklist.md)
    - Error handling, acyclic dependency hierarchy & code review checklist: [error-handling-and-review.md](./references/error-handling-and-review.md)
    - Large screen & complex form organization rules: [large-screen-organization.md](./references/large-screen-organization.md)
-3. **Bootstrap project linting & boundaries:**
+4. **Bootstrap project linting & boundaries:**
    - Copy the appropriate starter config from `./resources/` into the target project root and adapt paths:
      - ESLint flat config with feature `zones` & `no-cycle`: [eslint.boundaries.config.mjs](./resources/eslint.boundaries.config.mjs)
      - Oxlint config with `boundaries` & `no-cycle`: [oxlintrc.template.json](./resources/oxlintrc.template.json)
      - Biome config (lint + format): [biome.template.json](./resources/biome.template.json)
-4. **Verify after edits:**
+5. **Verify after edits:**
    - Run the project's scoped typecheck, lint on changed files, and relevant unit tests before reporting completion.

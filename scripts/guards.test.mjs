@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -8,6 +10,7 @@ import devKitGuards, { handleToolCall } from '../extensions/dev-kit-guards.mjs';
 import { evaluateGeneratedFile } from './guard-generated-files.mjs';
 import { evaluateGitPush } from './guard-git-push.mjs';
 import { buildRulesContext } from './inject-rules.mjs';
+import { validatePlugin } from './validate-plugin.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -244,4 +247,193 @@ test('omp extension registers tool_call and delegates to dev-kit guards', () => 
     input: { file_path: 'src/locales/vi.po' },
   });
   assert.equal(poBlock.block, true);
+});
+
+function createTempGitRepo(t, initialBranch = 'main') {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'devkit-push-'));
+  t.after(() => {
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+  execFileSync('git', ['init', '-b', initialBranch], { cwd: dir, stdio: 'ignore' });
+  execFileSync('git', ['config', 'user.email', 'test@example.com'], { cwd: dir, stdio: 'ignore' });
+  execFileSync('git', ['config', 'user.name', 'Test User'], { cwd: dir, stdio: 'ignore' });
+  fs.writeFileSync(path.join(dir, 'README.md'), 'init\n');
+  execFileSync('git', ['add', 'README.md'], { cwd: dir, stdio: 'ignore' });
+  execFileSync('git', ['commit', '-m', 'initial commit'], { cwd: dir, stdio: 'ignore' });
+  return dir;
+}
+
+test('guard-git-push allows commit with main/master in message followed by feature push', () => {
+  const agyRes = evaluateGitPush({
+    toolCall: { args: { CommandLine: 'git commit -m "merge main" && git push origin feat/x' } },
+  });
+  assert.equal(agyRes.decision, 'force_ask');
+
+  const claudeRes = evaluateGitPush({
+    hook_event_name: 'PreToolUse',
+    tool_name: 'Bash',
+    tool_input: { command: 'git commit -m "merge main" && git push origin feat/x' },
+  });
+  assert.equal(claudeRes.hookSpecificOutput.permissionDecision, 'ask');
+
+  const forceFeatureRes = evaluateGitPush({
+    toolCall: {
+      args: { CommandLine: 'git commit -m "merge main" && git push --force origin feat/x' },
+    },
+  });
+  assert.equal(forceFeatureRes.decision, 'force_ask');
+
+  const msgFlagRes = evaluateGitPush({
+    toolCall: {
+      args: {
+        CommandLine:
+          'git commit --message="sync master" && git push --force-with-lease origin feat/main',
+      },
+    },
+  });
+  assert.equal(msgFlagRes.decision, 'force_ask');
+});
+
+test('guard-git-push ignores heredoc commit bodies and non-push commands mentioning force push', () => {
+  const heredocCmd = [
+    'git commit -m "$(cat <<\'EOF\'',
+    'chore: merge main and document git push --force origin master',
+    'EOF',
+    ')" && git push -u origin feat/x',
+  ].join('\n');
+
+  const heredocRes = evaluateGitPush({
+    toolCall: { args: { CommandLine: heredocCmd } },
+  });
+  assert.equal(heredocRes.decision, 'force_ask');
+
+  const commitOnlyAgy = evaluateGitPush({
+    toolCall: { args: { CommandLine: 'git commit -m "fix git push --force origin main"' } },
+  });
+  assert.deepEqual(commitOnlyAgy, { decision: 'allow' });
+
+  const commitOnlyClaude = evaluateGitPush({
+    hook_event_name: 'PreToolUse',
+    tool_name: 'Bash',
+    tool_input: { command: 'git commit -m "fix git push --force origin main"' },
+  });
+  assert.deepEqual(commitOnlyClaude, {});
+});
+
+test('guard-git-push denies force push, +refspec, and HEAD:main variants targeting main/master', () => {
+  const denyCommands = [
+    'git push --force origin main',
+    'git push origin HEAD:main --force',
+    'git push origin +HEAD:main',
+    'git push origin +main',
+    'git push --force-with-lease origin master',
+    'git push -uf origin refs/heads/main',
+    'git status || git push -f origin main',
+    '(git push -f origin main) 2>&1',
+    'git push origin feat/x:refs/heads/main --force',
+  ];
+
+  for (const commandLine of denyCommands) {
+    const agyRes = evaluateGitPush({ toolCall: { args: { CommandLine: commandLine } } });
+    assert.equal(agyRes.decision, 'deny', `Expected deny for: ${commandLine}`);
+
+    const claudeRes = evaluateGitPush({
+      hook_event_name: 'PreToolUse',
+      tool_name: 'Bash',
+      tool_input: { command: commandLine },
+    });
+    assert.equal(
+      claudeRes.hookSpecificOutput.permissionDecision,
+      'deny',
+      `Expected Claude deny for: ${commandLine}`,
+    );
+  }
+
+  const safeCommands = [
+    'git push origin +feat/x:feat/x',
+    'git push --force origin main:feat/copy',
+    'git push --force origin feat/main 2>&1',
+  ];
+  for (const commandLine of safeCommands) {
+    const res = evaluateGitPush({ toolCall: { args: { CommandLine: commandLine } } });
+    assert.equal(res.decision, 'force_ask', `Expected force_ask for: ${commandLine}`);
+  }
+});
+
+test('guard-git-push inspects current branch and upstream config in real git repos', (t) => {
+  const mainRepo = createTempGitRepo(t, 'main');
+  assert.equal(
+    evaluateGitPush({
+      cwd: mainRepo,
+      toolCall: { args: { CommandLine: 'git push --force' } },
+    }).decision,
+    'deny',
+  );
+  assert.equal(
+    evaluateGitPush({
+      cwd: mainRepo,
+      toolCall: { args: { CommandLine: 'git push -f origin' } },
+    }).decision,
+    'deny',
+  );
+  assert.equal(
+    evaluateGitPush({
+      cwd: mainRepo,
+      toolCall: { args: { CommandLine: 'git push --force origin HEAD' } },
+    }).decision,
+    'deny',
+  );
+
+  // Feature branch whose upstream is misconfigured to track main
+  const featTrackingMainRepo = createTempGitRepo(t, 'main');
+  execFileSync('git', ['checkout', '-b', 'feat/x'], {
+    cwd: featTrackingMainRepo,
+    stdio: 'ignore',
+  });
+  execFileSync('git', ['config', 'branch.feat/x.remote', 'origin'], {
+    cwd: featTrackingMainRepo,
+    stdio: 'ignore',
+  });
+  execFileSync('git', ['config', 'branch.feat/x.merge', 'refs/heads/main'], {
+    cwd: featTrackingMainRepo,
+    stdio: 'ignore',
+  });
+  assert.equal(
+    evaluateGitPush({
+      cwd: featTrackingMainRepo,
+      toolCall: { args: { CommandLine: 'git push --force' } },
+    }).decision,
+    'deny',
+  );
+  assert.equal(
+    evaluateGitPush({
+      cwd: featTrackingMainRepo,
+      toolCall: { args: { CommandLine: 'git push --force origin feat/x' } },
+    }).decision,
+    'force_ask',
+  );
+
+  // Feature branch tracking feat/x (or no upstream)
+  const featRepo = createTempGitRepo(t, 'main');
+  execFileSync('git', ['checkout', '-b', 'feat/x'], { cwd: featRepo, stdio: 'ignore' });
+  execFileSync('git', ['config', 'branch.feat/x.remote', 'origin'], {
+    cwd: featRepo,
+    stdio: 'ignore',
+  });
+  execFileSync('git', ['config', 'branch.feat/x.merge', 'refs/heads/feat/x'], {
+    cwd: featRepo,
+    stdio: 'ignore',
+  });
+  assert.equal(
+    evaluateGitPush({
+      cwd: featRepo,
+      toolCall: { args: { CommandLine: 'git push --force' } },
+    }).decision,
+    'force_ask',
+  );
+});
+
+test('validate-plugin passes manifest, hook, rules size, and link consistency checks', () => {
+  const res = validatePlugin();
+  assert.deepEqual(res, { ok: true, errors: [] });
 });

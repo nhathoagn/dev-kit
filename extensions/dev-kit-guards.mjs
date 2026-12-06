@@ -14,6 +14,7 @@ export function handleToolCall(event) {
 
   if (toolName === 'bash') {
     const res = evaluateGitPush({
+      cwd: event.cwd ?? input.cwd,
       toolCall: { args: { CommandLine: input.command ?? '' } },
     });
     if (res.decision === 'deny' || res.decision === 'force_ask' || res.decision === 'ask') {

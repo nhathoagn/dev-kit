@@ -58,10 +58,12 @@ Compatible with **Antigravity (`agy`)**, **Claude Code (`claude`)**, and **Oh-My
 
 ---
 
-## Verifying Hooks Locally
+## Verifying Hooks & Plugin Locally
 
 ```bash
 npm test
+npm run lint
+npm run typecheck
 # or directly:
 node --test scripts/guards.test.mjs
 ```
@@ -71,9 +73,25 @@ node --test scripts/guards.test.mjs
 Antigravity (`hooks.json`), Claude Code (`hooks/hooks.json`), and Oh-My-Pi (`extensions/dev-kit-guards.mjs`) run the same two guard rules:
 
 - **`guard-git-push` (`PreToolUse` on `run_command` / `Bash`):**
-  - Blocks (`deny`) force-pushing to `main` / `master`.
-  - Forces confirmation (`force_ask` in Antigravity, `ask` in Claude Code) on any `git push`.
-- **`guard-generated-files` (`PreToolUse` on `edit_file|write_file` / `Edit|Write|MultiEdit`):**
+  - Splits shell chains (`&&`, `||`, `;`, `|`, subshells), strips heredocs/redirections, and ignores commit messages (`-m`, `--message`, heredoc) so only actual `git push` commands are checked.
+  - Blocks (`deny`) force-pushing (`--force`, `-f`, `--force-with-lease`, `+refspec`) to `main` / `master` (explicit target refspec or current/upstream branch when omitted).
+  - Forces confirmation (`force_ask` in Antigravity, `ask` in Claude Code) on any safe `git push`.
+- **`guard-generated-files` (`PreToolUse` on `edit_file|write_file|replace_file_content|multi_replace_file_content` / `Edit|Write|MultiEdit`):**
   - Prompts (`ask`) before editing auto-generated files (`*.gen.ts`, `*.gen.tsx`, `*logicType.ts`, `locales/generated/*`, `*.po`, `*/generated/*`).
 - **`inject-rules` (`SessionStart` in Claude Code `hooks/hooks.json`):**
   - Automatically injects `rules/AGENTS.md` into Claude Code sessions so both Antigravity (via native `rules/`) and Claude Code apply the rules without manual copying.
+
+---
+
+## Sync Notes (Claude Code / Antigravity & `fe-kit` / `devin-dev-kit`)
+
+- **Cross-host manifest & hook parity:**
+  - **Antigravity (`agy`):** Root `plugin.json` + root `hooks.json` + native `rules/AGENTS.md` + `skills/`.
+  - **Claude Code (`claude`):** `.claude-plugin/plugin.json` + `.claude-plugin/marketplace.json` + `hooks/hooks.json` (includes `SessionStart` `inject-rules.mjs`) + `skills/`.
+  - **Oh-My-Pi (`omp`):** `package.json#omp` + `extensions/dev-kit-guards.mjs` + `rules/AGENTS.md` + `skills/`.
+  - All 4 manifests (`plugin.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `package.json`) share synchronized `version` and `author.name`, verified by `npm run lint` (`scripts/validate-plugin.mjs`).
+- **Sync boundaries with `fe-kit` / `devin-dev-kit`:**
+  - **Sync both ways:** `scripts/guard-git-push.mjs`, `scripts/guard-generated-files.mjs`, `scripts/inject-rules.mjs`, `scripts/validate-plugin.mjs`, and `scripts/guards.test.mjs` so hook bug fixes (chain splitting, commit/heredoc exclusion, `+refspec` & upstream branch detection) stay aligned.
+  - **Do NOT overwrite when syncing from `fe-kit` / `devin-dev-kit` into `dev-kit`:**
+    1. Keep `dev-kit`'s **Rule Precedence (`Project Rules & Spec/CR > dev-kit`)** and **Review Severity Split (Blocking Spec/BE-contract/safety defects vs Non-blocking `prop drilling` / `inline type` / `duplicate logic` structure notes)** in `rules/AGENTS.md` and `skills/{react-conventions,react-architecture,design-system-ui,react-testing-qa}/` so project-specific rules (e.g., skipping FE unit tests or preserving legacy form/layout) are never overridden by OSS defaults.
+    2. Keep repo-specific identity fields (`name`, `repository`, `omp.extensions`) and host-specific hook paths (`hooks.json` root `./scripts/...` vs `hooks/hooks.json` `${CLAUDE_PLUGIN_ROOT}/scripts/...`) intact.
