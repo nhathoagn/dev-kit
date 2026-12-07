@@ -7,6 +7,9 @@
   },
   "rules": {
     "no-console": ["warn", { "allow": ["warn", "error"] }],
+    "max-depth": ["error", 2],
+    "max-nested-callbacks": ["error", 2],
+    "no-empty": ["error", { "allowEmptyCatch": false }],
     "typescript/no-explicit-any": "error",
     "typescript/consistent-type-imports": "error",
     "react/rules-of-hooks": "error",
@@ -24,6 +27,31 @@
       }
     ]
   },
+  "overrides": [
+    {
+      "files": ["src/components/ui/**/*.{ts,tsx}", "src/shared/ui/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-globals": ["error", "fetch", "localStorage", "sessionStorage"],
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "axios",
+                "message": "Leaf UI primitives must not import HTTP clients; pass data or handlers via props."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["**/api/**", "**/services/**"],
+                "message": "Leaf UI primitives must not depend on API/service layers directly; use props/DI."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
   "ignorePatterns": [
     "dist/**",
     "build/**",

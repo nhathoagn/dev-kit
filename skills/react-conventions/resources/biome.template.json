@@ -19,7 +19,8 @@
         "noUnusedImports": "error"
       },
       "suspicious": {
-        "noExplicitAny": "error"
+        "noExplicitAny": "error",
+        "noEmptyBlockStatements": "error"
       },
       "style": {
         "useImportType": "error"
@@ -29,6 +30,23 @@
       }
     }
   },
+  "overrides": [
+    {
+      "include": ["src/components/ui/**/*.{ts,tsx}", "src/shared/ui/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": ["fetch", "localStorage", "sessionStorage"]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
   "files": {
     "ignore": [
       "dist",

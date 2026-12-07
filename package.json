@@ -18,6 +18,11 @@
   "scripts": {
     "test": "node --test scripts/guards.test.mjs",
     "lint": "node scripts/validate-plugin.mjs",
-    "typecheck": "node --check scripts/guard-git-push.mjs && node --check scripts/guard-generated-files.mjs && node --check scripts/inject-rules.mjs && node --check scripts/validate-plugin.mjs && node --check scripts/guards.test.mjs && node --check extensions/dev-kit-guards.mjs"
+    "typecheck": "node --check scripts/guard-git-push.mjs && node --check scripts/guard-generated-files.mjs && node --check scripts/inject-rules.mjs && node --check scripts/nudge-clean-code.mjs && node --check scripts/validate-plugin.mjs && node --check scripts/guards.test.mjs && node --check extensions/dev-kit-guards.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0"
   }
 }

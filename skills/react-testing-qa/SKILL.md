@@ -26,5 +26,5 @@ Testing strategies and quality gates synthesized from `grafana`, `appsmith`, `pl
    - When available, run `npx react-doctor@latest --verbose --diff` as a pre-commit React health check.
 4. **Consult detailed testing, PR & verification playbooks:**
    - Full multi-repo testing matrix & flaky-test triage flow: [testing-strategies.md](./references/testing-strategies.md)
-   - Conventional Commits, Semantic PRs, bug-fix & feature/a11y checklists: [pr-and-verification-checklists.md](./references/pr-and-verification-checklists.md)
+   - Conventional Commits, Semantic PRs, bug-fix & feature/a11y & Senior maintainability checklists: [pr-and-verification-checklists.md](./references/pr-and-verification-checklists.md)
    - Code review, systematic debugging, targeted tests, mocks, coverage & CI workflows: [review-debug-and-testing-workflows.md](./references/review-debug-and-testing-workflows.md)

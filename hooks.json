@@ -28,5 +28,20 @@
         ]
       }
     ]
+  },
+  "nudge-clean-code": {
+    "enabled": true,
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file|replace_file_content|multi_replace_file_content",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./scripts/nudge-clean-code.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
   }
 }

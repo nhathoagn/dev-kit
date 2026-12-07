@@ -25,6 +25,7 @@ Distilled from 15 open-source React codebases (`bulletproof-react`, `twenty`, `p
    - Organize by domain vertical slice, not horizontal technical layers (`controllers/`, `services/`, `repositories/`).
    - Never import into another feature's `internal/` files or across sibling screens/pages (`pages/{group}/{sidA}` -> `{sidB}`); cross boundaries only via public entrypoints, compose multi-feature flows at the route/app shell layer, and promote lookup popups/components shared by 2+ screens to `shared/` or `components/`.
    - Keep standard screens compact (6–12 files) and preserve or reduce total file count when refactoring large screens (>60 fields) instead of shattering into dozens of `<50`-line files.
+   - Keep `DB -> Domain -> API -> UI` shapes decoupled and use pragmatic DI (props/parameter injection for volatile dependencies; avoid DI containers on small/medium apps).
    - Enforce boundaries mechanically with ESLint `zones`, Oxlint `boundaries`/`no-cycle`, `knip` (dead code), and `syncpack` (workspace version alignment).
 4. **Consult deep references on demand:**
    - Decision tree, 3 blueprints, and 5 over-engineering traps: [blueprints-and-tradeoffs.md](./references/blueprints-and-tradeoffs.md)

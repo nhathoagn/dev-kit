@@ -43,9 +43,24 @@ export default [
               from: './src/features',
               except: ['./auth'],
             },
+            // Layer boundary: UI components & pages must not import DB/repository layers directly
+            {
+              target: [
+                './src/components',
+                './src/pages',
+                './src/features/*/components',
+              ],
+              from: ['./src/db', './src/repositories'],
+            },
           ],
         },
       ],
+
+      // Enforce shallow nesting, bounded complexity, and explicit error handling
+      'max-depth': ['error', 2],
+      'max-nested-callbacks': ['error', 2],
+      complexity: ['warn', 10],
+      'no-empty': ['error', { allowEmptyCatch: false }],
 
       // Enforce type-only imports & ban silencing diagnostics
       '@typescript-eslint/consistent-type-imports': [
@@ -58,6 +73,49 @@ export default [
         {
           'ts-ignore': true,
           'ts-expect-error': 'allow-with-description',
+        },
+      ],
+    },
+  },
+  // Pragmatic DI / low coupling: leaf UI primitives take data and callbacks via props
+  {
+    files: ['src/components/ui/**/*.{ts,tsx}', 'src/shared/ui/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        {
+          name: 'fetch',
+          message:
+            'Leaf UI primitives must not fetch directly; pass data or callbacks via props.',
+        },
+        {
+          name: 'localStorage',
+          message:
+            'Leaf UI primitives must not access localStorage directly; inject storage or values via props.',
+        },
+        {
+          name: 'sessionStorage',
+          message:
+            'Leaf UI primitives must not access sessionStorage directly; inject storage or values via props.',
+        },
+      ],
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'axios',
+              message:
+                'Leaf UI primitives must not import HTTP clients; pass data or handlers via props.',
+            },
+          ],
+          patterns: [
+            {
+              group: ['**/api/**', '**/services/**'],
+              message:
+                'Leaf UI primitives must not depend on API/service layers directly; use props/DI.',
+            },
+          ],
         },
       ],
     },

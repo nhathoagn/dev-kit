@@ -28,3 +28,24 @@ Use `<type>(<optional-scope>): <description>` (imperative mood, lowercase first 
 - **Clean boundaries:** UI components should delegate network/persistence calls to services/hooks/API layers rather than calling raw HTTP endpoints directly inside JSX.
 - **Colocated test naming:** Keep unit tests colocated (`ComponentName.test.tsx`) and E2E specs structured (`*.spec.ts`).
 - **Accessibility (UI features):** Verify semantic HTML elements, ARIA attributes on interactive controls, and full keyboard navigation (`Tab`, `Enter`, `Escape`, focus management).
+
+## 5. Senior Maintainability & PR Self-Check
+
+Before opening a PR or marking non-trivial work done, check all four tiers (full guide: [clean-code-senior-thinking.md](../../react-conventions/references/clean-code-senior-thinking.md)):
+
+- **Readability:** `nesting < 3`, linear top-to-bottom flow, single abstraction level (SLAP), names express **what** and **why**, honest behavior (no hidden side effects), and edge/null/race cases handled.
+- **Design:** Low coupling (changes stay localized, `DB -> Domain -> API -> UI` decoupled), high cohesion (business rules live in one place, not scattered across JSX/controllers), extensible without over-engineering.
+- **Operations:** Contextual logs/metrics on failure, fail-fast & safe error paths (no silent data corruption, infinite retries, or leaked secrets/tokens), and real-scale performance (no N+1 or O(n²) traps).
+- **Team & Time:** Onboardable without oral folklore and free of unexplained `// TODO`s or copy-paste debt.
+
+```markdown
+## Senior Checklist
+- [ ] Effortless to scan (nesting < 3, single abstraction level)
+- [ ] Names explain intent & domain why
+- [ ] Single responsibility & bounded blast radius
+- [ ] Testable without heavy mocking
+- [ ] Edge cases, nullability & async races handled
+- [ ] Honest behavior (no hidden side effects)
+
+Maintainability check: Would I want to maintain this in 6 months? -> [Yes / No, because...]
+```

@@ -10,6 +10,7 @@ import devKitGuards, { handleToolCall } from '../extensions/dev-kit-guards.mjs';
 import { evaluateGeneratedFile } from './guard-generated-files.mjs';
 import { evaluateGitPush } from './guard-git-push.mjs';
 import { buildRulesContext } from './inject-rules.mjs';
+import { evaluateCleanCode, scanCleanCode } from './nudge-clean-code.mjs';
 import { validatePlugin } from './validate-plugin.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -436,4 +437,90 @@ test('guard-git-push inspects current branch and upstream config in real git rep
 test('validate-plugin passes manifest, hook, rules size, and link consistency checks', () => {
   const res = validatePlugin();
   assert.deepEqual(res, { ok: true, errors: [] });
+});
+
+test('nudge-clean-code stays silent on clean, test, and non-source files', () => {
+  assert.deepEqual(
+    scanCleanCode('src/components/ui/Button.tsx', 'export function Button({ label }) { return label; }'),
+    [],
+  );
+  assert.deepEqual(
+    scanCleanCode('src/components/ui/Avatar.test.tsx', "fetch('/api/me'); try {} catch (e) {}"),
+    [],
+  );
+  assert.deepEqual(scanCleanCode('README.md', 'fetch("/api") catch {}'), []);
+});
+
+test('nudge-clean-code detects leaf-UI coupling, empty catch, and Least Surprise writes', () => {
+  const leafFindings = scanCleanCode(
+    'src/components/ui/Avatar.tsx',
+    "export function Avatar() { fetch('/api/me'); return null; }",
+  );
+  assert.equal(leafFindings.length, 1);
+  assert.match(leafFindings[0], /Leaf UI/);
+
+  assert.deepEqual(
+    scanCleanCode('src/features/users/api.ts', "export async function load() { return fetch('/api/me'); }"),
+    [],
+  );
+
+  const storageFindings = scanCleanCode(
+    'src/shared/ui/Banner.tsx',
+    "const id = localStorage.getItem('banner');",
+  );
+  assert.equal(storageFindings.length, 1);
+
+  const catchFindings = scanCleanCode('src/features/users/api.ts', 'try { work(); } catch (err) {}');
+  assert.equal(catchFindings.length, 1);
+  assert.match(catchFindings[0], /Empty catch/);
+
+  const dishonestFindings = scanCleanCode(
+    'src/features/auth/check.ts',
+    "export async function isValidUser(id) { await api.post('/seen', { id }); return true; }",
+  );
+  assert.equal(dishonestFindings.length, 1);
+  assert.match(dishonestFindings[0], /isValidUser/);
+
+  assert.deepEqual(
+    scanCleanCode(
+      'src/features/auth/check.ts',
+      'export function isValidUser(user) { return Boolean(user && user.active); }',
+    ),
+    [],
+  );
+});
+
+test('nudge-clean-code evaluates Antigravity, Claude Code, and malformed CLI payloads', () => {
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'dev-kit-nudge-'));
+  try {
+    const uiDir = path.join(tempRoot, 'src', 'components', 'ui');
+    fs.mkdirSync(uiDir, { recursive: true });
+    const badFile = path.join(uiDir, 'Avatar.tsx');
+    fs.writeFileSync(
+      badFile,
+      "export function Avatar() { fetch('/api/me'); try {} catch {} return null; }",
+      'utf8',
+    );
+
+    const agyRes = evaluateCleanCode({ toolCall: { args: { Path: badFile } } });
+    assert.equal(agyRes.decision, 'allow');
+    assert.match(agyRes.message, /Leaf UI/);
+    assert.match(agyRes.message, /Empty catch/);
+
+    const claudeRes = runHookCli('nudge-clean-code.mjs', {
+      hook_event_name: 'PostToolUse',
+      tool_name: 'Edit',
+      tool_input: { file_path: badFile },
+    });
+    assert.equal(claudeRes.hookSpecificOutput.hookEventName, 'PostToolUse');
+    assert.match(claudeRes.hookSpecificOutput.additionalContext, /Leaf UI/);
+
+    assert.deepEqual(runHookCli('nudge-clean-code.mjs', '{bad json'), { decision: 'allow' });
+    assert.deepEqual(
+      runHookCli('nudge-clean-code.mjs', '{bad json', { CLAUDE_PLUGIN_ROOT: '/tmp/dev-kit' }),
+      {},
+    );
+  } finally {
+    fs.rmSync(tempRoot, { recursive: true, force: true });
+  }
 });
