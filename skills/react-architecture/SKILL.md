@@ -2,9 +2,9 @@
 name: react-architecture
 description: >-
   Guides ReactJS and TypeScript application architecture, folder layout, module boundaries,
-  monorepo decomposition, and vertical-slice design. Use when starting a new React project,
-  refactoring directory structure, choosing between single-app vs monorepo, or designing
-  plugin/DI boundaries.
+  Feature-Sliced Design (FSD), paradigm/pattern selection, monorepo decomposition, and
+  vertical-slice design. Use when starting a new React project, refactoring directory structure,
+  choosing between single-app vs monorepo, or designing plugin/DI boundaries.
 ---
 
 # React Architecture & Module Boundaries
@@ -28,6 +28,7 @@ Distilled from 15 open-source React codebases (`bulletproof-react`, `twenty`, `p
    - Keep `DB -> Domain -> API -> UI` shapes decoupled and use pragmatic DI (props/parameter injection for volatile dependencies; avoid DI containers on small/medium apps).
    - Enforce boundaries mechanically with ESLint `zones`, Oxlint `boundaries`/`no-cycle`, `knip` (dead code), and `syncpack` (workspace version alignment).
 4. **Consult deep references on demand:**
+   - 4-tier architecture map (DDD/FSM/FP paradigms, FSD layers, CQRS, 6 FE design patterns & 8-signal diagnostic): [paradigms-patterns-and-fsd.md](./references/paradigms-patterns-and-fsd.md)
    - Decision tree, 3 blueprints, and 5 over-engineering traps: [blueprints-and-tradeoffs.md](./references/blueprints-and-tradeoffs.md)
    - Directory maps & boundary models across 15 repos: [folder-maps-15-repos.md](./references/folder-maps-15-repos.md)
    - Four concrete vertical-slice walkthroughs: [vertical-slices.md](./references/vertical-slices.md)

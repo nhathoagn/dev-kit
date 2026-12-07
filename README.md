@@ -17,7 +17,7 @@ Compatible with **Antigravity (`agy`)**, **Claude Code (`claude`)**, and **Oh-My
 - `rules/AGENTS.md` — Consolidated always-on house rules (< 4 KB)
 - `scripts/` — Guard scripts (`guard-git-push.mjs`, `guard-generated-files.mjs`) + `node --test` suite
 - `skills/` — 6 progressive-disclosure skills + ready-to-use linter/template resources & 861-file OSS reference compendium:
-  1. `react-architecture` — Decision tree, 3 blueprints, 15-repo maps, vertical slices, monorepo tooling
+  1. `react-architecture` — 4-tier paradigm/FSD/pattern map, decision tree, 3 blueprints, 15-repo maps, vertical slices, monorepo tooling
   2. `react-conventions` — TS 5.x + React house rules, anti-patterns, ESLint/Oxlint/Biome boundary templates
   3. `design-system-ui` — Component selection, semantic tokens, portal/overlay checks
   4. `react-testing-qa` — Behavior-first RTL, Playwright E2E, `react-doctor`, runtime plugin checks
