@@ -3,8 +3,9 @@ name: react-architecture
 description: >-
   Guides ReactJS and TypeScript application architecture, folder layout, module boundaries,
   Feature-Sliced Design (FSD), paradigm/pattern selection, monorepo decomposition, and
-  vertical-slice design. Use when starting a new React project, refactoring directory structure,
-  choosing between single-app vs monorepo, or designing plugin/DI boundaries.
+  vertical-slice design. Use when starting a new React project, reviewing PR architecture/slice
+  boundaries or state/design-pattern smells, refactoring directory structure, choosing between
+  single-app vs monorepo, or designing plugin/DI boundaries.
 ---
 
 # React Architecture & Module Boundaries

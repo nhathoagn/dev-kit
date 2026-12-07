@@ -37,6 +37,7 @@ Production house rules and automated linter templates synthesized from `twenty`,
    - Error handling, acyclic dependency hierarchy & code review checklist: [error-handling-and-review.md](./references/error-handling-and-review.md)
    - Large screen & complex form organization rules: [large-screen-organization.md](./references/large-screen-organization.md)
    - Clean code, SLAP, low coupling, pragmatic DI & 4-tier Senior checklist: [clean-code-senior-thinking.md](./references/clean-code-senior-thinking.md)
+   - 4-tier architecture map, FSD layers, 6 FE design patterns & 8-signal review smells: [paradigms-patterns-and-fsd.md](../react-architecture/references/paradigms-patterns-and-fsd.md)
 4. **Bootstrap project linting & boundaries:**
    - Copy the appropriate starter config from `./resources/` into the target project root and adapt paths:
      - ESLint flat config with feature `zones` & `no-cycle`: [eslint.boundaries.config.mjs](./resources/eslint.boundaries.config.mjs)
