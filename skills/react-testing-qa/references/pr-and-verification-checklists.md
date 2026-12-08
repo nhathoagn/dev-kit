@@ -31,10 +31,10 @@ Use `<type>(<optional-scope>): <description>` (imperative mood, lowercase first 
 
 ## 5. Senior Maintainability & PR Self-Check
 
-Before opening a PR or marking non-trivial work done, check all four tiers (full guide: [clean-code-senior-thinking.md](../../react-conventions/references/clean-code-senior-thinking.md)):
+Before opening a PR or marking non-trivial work done, check all four tiers (full guides: [clean-code-senior-thinking.md](../../react-conventions/references/clean-code-senior-thinking.md) and [paradigms-patterns-and-fsd.md](../../react-architecture/references/paradigms-patterns-and-fsd.md)):
 
 - **Readability:** `nesting < 3`, linear top-to-bottom flow, single abstraction level (SLAP), names express **what** and **why**, honest behavior (no hidden side effects), and edge/null/race cases handled.
-- **Design:** Low coupling (changes stay localized, `DB -> Domain -> API -> UI` decoupled), high cohesion (business rules live in one place, not scattered across JSX/controllers), extensible without over-engineering.
+- **Design:** Low coupling (changes stay localized, vertical-slice/FSD boundaries respected, `DB -> Domain -> API -> UI` decoupled), high cohesion (business rules live in one place, state modeled with flat `mode` union or FSM rather than scattered booleans), extensible without over-engineering.
 - **Operations:** Contextual logs/metrics on failure, fail-fast & safe error paths (no silent data corruption, infinite retries, or leaked secrets/tokens), and real-scale performance (no N+1 or O(n²) traps).
 - **Team & Time:** Onboardable without oral folklore and free of unexplained `// TODO`s or copy-paste debt.
 

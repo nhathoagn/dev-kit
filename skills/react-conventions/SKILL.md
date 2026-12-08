@@ -16,7 +16,8 @@ Production house rules and automated linter templates synthesized from `twenty`,
 
 1. **Apply rule precedence & review triage before flagging issues:**
    - **Rule Precedence:** **Project Rules (`AGENTS.md`/`CLAUDE.md`, repo linters/structure checks) & Business Spec/CR > `dev-kit` general OSS defaults.** Never flag generic OSS conventions as merge-blocking when a screen follows project rules or legacy parity (e.g., project policy skipping FE unit tests, or keeping legacy form/layout structure).
-   - **Severity Separation:** Always separate **Blocking** defects (Spec/CR or BE contract mismatches, data corruption, race conditions, security/runtime crashes) from **Non-blocking** structural/maintainability notes (`prop drilling`, `inline type`, `duplicate logic`, naming/file refactors) so structural suggestions do not dilute priority bug-fix rounds.
+   - **Severity Separation:** Always separate **Blocking** defects (Spec/CR or BE contract mismatches, data loss/corruption, race conditions, security/runtime crashes) from **Non-blocking** structural/maintainability notes (`prop drilling`, `inline type`, `duplicate logic`, naming/file refactors) so structural suggestions do not dilute priority bug-fix rounds.
+   - **Pair with `react-architecture` on reviews:** When reviewing React/TS PRs or diffs, also apply `react-architecture` ([SKILL.md](../react-architecture/SKILL.md) and [paradigms-patterns-and-fsd.md](../react-architecture/references/paradigms-patterns-and-fsd.md)) to check slice/FSD boundaries, state-modeling ladder, 6 FE design patterns, and 8-signal smells.
 2. **Apply core TypeScript & React rules:**
    - Strict TypeScript, functional components, named exports only (unless framework routes require default export).
    - Prefer `type` over `interface` (except extending external interfaces), union literals over `enum`, and explicit `import type`.

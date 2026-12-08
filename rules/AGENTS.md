@@ -2,6 +2,7 @@
 
 - **Precedence:** Project rules (`AGENTS.md`, `CLAUDE.md`, linters) and Specs/CRs override `dev-kit` defaults; never block PRs for OSS differences when following project conventions or legacy parity (e.g., skipped FE unit tests, legacy forms).
 - **Severity Split:** Separate **Blocking** bugs (Spec/CR & BE mismatches, data loss, races, security/crashes) from **Non-blocking** notes (`prop drilling`, `inline type`, `duplicate logic`, refactors).
+- **Code Review:** Pair `react-conventions`, `react-architecture` (boundaries/state/patterns), `react-testing-qa` (review protocol), + `design-system-ui` (UI PRs).
 
 ## 1. Architecture & Module Boundaries
 - Prefer vertical slices (`features/<domain>/` or `modules/<domain>/`) over horizontal layers (`controllers/`, `services/`, `repositories/`).

@@ -1,9 +1,10 @@
 ---
 name: react-testing-qa
 description: >-
-  Provides behavior-first React unit, integration, Storybook, Playwright E2E, and
-  automated React health-check workflows. Use when writing or fixing React tests,
-  stabilizing flaky E2E specs, verifying plugin runtime wiring, or auditing React code quality.
+  Provides behavior-first React unit, integration, Storybook, Playwright E2E, PR/code review
+  protocols, and automated React health-check workflows. Use when reviewing React/TS PRs or
+  diffs, writing or fixing React tests, stabilizing flaky E2E specs, verifying plugin runtime
+  wiring, or auditing React code quality.
 ---
 
 # React Testing & QA Gates

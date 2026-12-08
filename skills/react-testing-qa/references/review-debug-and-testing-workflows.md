@@ -8,6 +8,7 @@ Synthesized from `posthog/.claude/agents/` (`code-reviewer.md`, `systematic-debu
 Goal: ship safe, maintainable code fast while explaining **what** and **why** with minimal `diff` patches.
 
 - **Precedence Rule:** **Project Rules & Business Spec/CR > `dev-kit` general OSS checklist.** Never block merge on generic OSS conventions when code follows local project rules or legacy parity (e.g., project policy skipping FE unit tests, or preserving legacy form/layout structure).
+- **Skills to Apply:** Run `react-conventions` (code hygiene, hooks/state discipline, error handling, performance), `react-architecture` ([SKILL.md](../../react-architecture/SKILL.md) — vertical-slice/FSD boundaries, state-modeling ladder, 6 FE design patterns, 8-signal diagnostic), `react-testing-qa` (this review protocol, PR/a11y/test gates), and `design-system-ui` ([SKILL.md](../../design-system-ui/SKILL.md) — when the diff touches UI components, tokens/styles, icons, or overlays/portals).
 - **Priority Order:**
   1. **Tier 1 — Blocking (Business, BE Contract & Runtime Safety):** Spec/CR deviations, BE API/payload contract mismatches, logic errors, security risks, data loss/corruption, race conditions, nullability/NPEs, unhandled runtime errors.
   2. **Tier 2 — Project-Mandated Gate Violations (Blocking only when required by project rules):** Violations of explicit repo `AGENTS.md`/`CLAUDE.md`, CI gates, or approved CR constraints.

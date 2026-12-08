@@ -3,9 +3,10 @@ name: react-architecture
 description: >-
   Guides ReactJS and TypeScript application architecture, folder layout, module boundaries,
   Feature-Sliced Design (FSD), paradigm/pattern selection, monorepo decomposition, and
-  vertical-slice design. Use when starting a new React project, reviewing PR architecture/slice
-  boundaries or state/design-pattern smells, refactoring directory structure, choosing between
-  single-app vs monorepo, or designing plugin/DI boundaries.
+  vertical-slice design. Use when starting a new React project, reviewing React/TS PRs or
+  diffs (boundaries, vertical slices, state modeling, design-pattern smells), refactoring
+  directory structure, choosing between single-app vs monorepo, or designing plugin/DI
+  boundaries.
 ---
 
 # React Architecture & Module Boundaries
@@ -28,10 +29,17 @@ Distilled from 15 open-source React codebases (`bulletproof-react`, `twenty`, `p
    - Keep standard screens compact (6–12 files) and preserve or reduce total file count when refactoring large screens (>60 fields) instead of shattering into dozens of `<50`-line files.
    - Keep `DB -> Domain -> API -> UI` shapes decoupled and use pragmatic DI (props/parameter injection for volatile dependencies; avoid DI containers on small/medium apps).
    - Enforce boundaries mechanically with ESLint `zones`, Oxlint `boundaries`/`no-cycle`, `knip` (dead code), and `syncpack` (workspace version alignment).
-4. **Consult deep references on demand:**
+4. **Run the Architecture Review Checklist (when reviewing React/TS PRs or diffs):**
+   - **Boundary & dependency direction:** No cross-slice `internal/` imports, no sibling screen imports (`pages/{group}/{sidA}` -> `{sidB}`), no upward FSD imports (`shared`/`entities`/`features` importing from `widgets`/`pages`/`app`), no `DB -> Domain -> API -> UI` shape leakage, and no leaf UI calling `fetch`/storage directly.
+   - **State-modeling ladder:** Flag scattered boolean lifecycle flags; prefer 1 flat `mode` union for 2–5 linear modes or pure `useReducer`/FSM for branching `state × event` matrices; keep server data in query caches rather than Context/Zustand.
+   - **6 FE design patterns & 8-signal smells:** Check `Adapter`, `Composite`, `Observer`, `Strategy`, `Command`, `State` opportunities and the 8-signal diagnostic in [paradigms-patterns-and-fsd.md](./references/paradigms-patterns-and-fsd.md) (impure `helpers/`, `>6–8` ungrouped props, `>200`-line god `index.tsx`, sprawling `if/else` replaceable by `Strategy`/`State` lookup).
+   - **Precedence & severity:** Report architecture/slice/pattern notes as **Non-blocking** on legacy screens following project conventions; enforce on new slices or planned refactors.
+5. **Consult deep references on demand:**
    - 4-tier architecture map (DDD/FSM/FP paradigms, FSD layers, CQRS, 6 FE design patterns & 8-signal diagnostic): [paradigms-patterns-and-fsd.md](./references/paradigms-patterns-and-fsd.md)
    - Decision tree, 3 blueprints, and 5 over-engineering traps: [blueprints-and-tradeoffs.md](./references/blueprints-and-tradeoffs.md)
    - Directory maps & boundary models across 15 repos: [folder-maps-15-repos.md](./references/folder-maps-15-repos.md)
    - Four concrete vertical-slice walkthroughs: [vertical-slices.md](./references/vertical-slices.md)
    - Root tooling, linters, TS `references`, and monorepo setups: [tooling-and-monorepo.md](./references/tooling-and-monorepo.md)
    - Large screen & complex form organization rules: [large-screen-organization.md](../react-conventions/references/large-screen-organization.md)
+   - Code review checklist & acyclic dependency hierarchy: [error-handling-and-review.md](../react-conventions/references/error-handling-and-review.md)
+   - 3-tier Code Review Protocol (`Blocking` vs `Non-blocking` output format): [review-debug-and-testing-workflows.md](../react-testing-qa/references/review-debug-and-testing-workflows.md)
