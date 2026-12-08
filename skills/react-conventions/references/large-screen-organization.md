@@ -28,10 +28,15 @@
 ## 3. "1 File Name = 1 Intent" & Domain Vocabulary Naming
 
 - **Findable via `Ctrl+P` in 5 seconds:** A file name must accurately predict its contents. Only merge small files when they represent sequential steps of **one single flow with a single caller**; never park an unrelated helper inside another file (*misleading file name*).
+- **Name `helpers/` files after their concrete content or action:**
+  - Good: `da1020-validate.ts` (`validateConfirm`), `da1021-validate.ts` (`validateRegister`), `ma1030-drawing-file-name.ts`, `order-pricing.ts`, `ship-payload.ts`.
+  - Bad: generic buckets (`*-rules.ts`, `*-utils.ts`, `*-helpers.ts`, `*-common.ts`, `*-misc.ts`, `*-manager.ts`, `*-handler.ts`, `*-process.ts`, `*-data.ts`, or vague `*-checks.ts`).
+  - **Omit redundant qualifiers already implied by the screen/folder:** Use `da1020-validate.ts` instead of `da1020-bulk-confirm-checks.ts` when DA1020 has only one save action.
+  - **Do not copy legacy `*-rules` / `*-utils` names:** Never mimic generic `*-rules` filenames from older sibling screens or templates when creating new files; rename old legacy files only when explicitly asked.
 - **Ban empty words and terminology collisions:**
   - Avoid vague names such as `Manage`, `Manager`, `Process`, `Handler`, `Common`, `Misc`, `Data`.
   - Never name UI state using terms already claimed by backend or infrastructure concepts (for example, if `lock_session_id` exists, do not call UI state `*Session`—use the repo's UI vocabulary such as `*ScreenState` or `use...RunSearch`).
-- **Read conditions like domain sentences:** Wrap magic literal codes (`'19'`, `'00'`, `'03'`) in `UPPER_SNAKE` (`as const`) constants and named predicate functions (`isInternalSalesSection`, `isForeignCurrency`) inside `helpers/*-rules.ts`.
+- **Read conditions like domain sentences:** Wrap magic literal codes (`'19'`, `'00'`, `'03'`) in `UPPER_SNAKE` (`as const`) constants and named predicate functions (`isInternalSalesSection`, `isForeignCurrency`) inside a content-named helper module (e.g., `order-eligibility.ts`, `da1020-validate.ts`).
 
 ---
 
@@ -48,4 +53,4 @@
 ## 5. Signpost Comments & `helpers/` Unit Tests as Living Examples
 
 - **3–5 line signpost comments in `index.tsx`:** When a screen carries non-obvious technical constraints (such as why lock/mutation state stays outside `FormProvider`, why one form handles multiple `_intent`s, or a strict `search -> lock -> stamp` sequence), **require a 3–5 line `//` comment at the top of the entrypoint** explaining **WHY** and the main execution path so newcomers grasp the flow in 30 seconds.
-- **Unit test `*.test.ts` for `helpers/` with branching rules:** Every `helpers/*-rules.ts` and `helpers/*-submit-plan.ts` module containing branching logic or edge cases **must have a corresponding `*.test.ts` file** (placed in the repository's standard test location so structure checks like `bin/fe-structure` pass). Name test cases as clear business sentences so future maintainers understand every boundary condition in 1 minute and can modify code safely.
+- **Unit test `*.test.ts` for `helpers/` with branching rules:** Every pure `helpers/` module (e.g., `*-validate.ts`, `*-payload.ts`, `*-pricing.ts`) containing branching logic or edge cases **must have a corresponding `*.test.ts` file** (placed in the repository's standard test location so structure checks like `bin/fe-structure` pass). Name test cases as clear business sentences so future maintainers understand every boundary condition in 1 minute and can modify code safely.

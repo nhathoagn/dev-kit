@@ -11,6 +11,12 @@ const HONEST_READ_DECL_RE =
   /(?:^|[\n;])\s*(?:export\s+)?(?:async\s+)?(?:function\s+((?:is|has|check|get)[A-Z]\w*)\s*\([^)]*\)\s*\{|(?:const|let)\s+((?:is|has|check|get)[A-Z]\w*)\s*=\s*(?:async\s*)?\([^)]*\)\s*=>\s*\{)/g;
 const WRITE_EFFECT_RE =
   /(?:localStorage|sessionStorage)\.setItem\s*\(|\.\s*(?:post|put|patch|delete|mutate)\s*\(/;
+const FE_SOURCE_PATH_RE = /(?:^|\/)(?:src|app|pages|features|modules|screens|helpers)\//i;
+const ALLOWED_LIB_UTILS_RE = /(?:^|\/)(?:lib|shared)\/utils\.(?:ts|tsx|js|jsx)$/i;
+const BARE_BUCKET_NAME_RE = /^(?:rules|helpers?|utils?|common|misc|manager|handler|process|data)$/i;
+const SEPARATED_BUCKET_SUFFIX_RE =
+  /[-_](?:rules|helpers?|utils?|common|misc|manager|handler|process|data)$/i;
+const CAMEL_BUCKET_SUFFIX_RE = /(?:Rules|Helpers?|Utils?|Common|Misc|Manager|Handler|Process|Data)$/;
 
 function isClaudeCodePayload(payload) {
   return Boolean(
@@ -53,6 +59,22 @@ function extractBraceBody(source, openBraceIndex) {
   return source.slice(openBraceIndex + 1);
 }
 
+function findGenericBucketBaseName(normalizedPath) {
+  if (!FE_SOURCE_PATH_RE.test(normalizedPath) || ALLOWED_LIB_UTILS_RE.test(normalizedPath)) {
+    return null;
+  }
+  const fileName = normalizedPath.split('/').pop() || '';
+  const baseName = fileName.replace(SOURCE_EXT_RE, '');
+  if (
+    BARE_BUCKET_NAME_RE.test(baseName) ||
+    SEPARATED_BUCKET_SUFFIX_RE.test(baseName) ||
+    CAMEL_BUCKET_SUFFIX_RE.test(baseName)
+  ) {
+    return baseName;
+  }
+  return null;
+}
+
 /**
  * Scan source text for high-confidence clean-code / coupling issues without blocking edits.
  */
@@ -63,6 +85,13 @@ export function scanCleanCode(targetPath, content) {
   }
 
   const findings = [];
+
+  const genericBucketName = findGenericBucketBaseName(normalized);
+  if (genericBucketName) {
+    findings.push(
+      `Generic bucket filename "${genericBucketName}": name new files after their concrete action/domain (*-validate.ts, *-payload.ts, *-pricing.ts) without redundant screen qualifiers, and do not copy legacy *-rules/*-utils names (rename legacy files only when asked).`,
+    );
+  }
 
   if (LEAF_UI_PATH_RE.test(normalized) && LEAF_UI_VOLATILE_RE.test(content)) {
     findings.push(

@@ -524,3 +524,32 @@ test('nudge-clean-code evaluates Antigravity, Claude Code, and malformed CLI pay
     fs.rmSync(tempRoot, { recursive: true, force: true });
   }
 });
+
+test('nudge-clean-code flags generic bucket filenames and ignores content-named or lib/utils files', () => {
+  const flaggedPaths = [
+    ['src/pages/da10/da1020/helpers/da1020-rules.ts', 'da1020-rules'],
+    ['src/features/orders/order-utils.ts', 'order-utils'],
+    ['src/features/orders/OrderManager.ts', 'OrderManager'],
+    ['src/pages/da10/da1021/helpers/rules.ts', 'rules'],
+    ['src/features/ship/ship-handler.ts', 'ship-handler'],
+  ];
+  for (const [filePath, expectedBaseName] of flaggedPaths) {
+    const findings = scanCleanCode(filePath, 'export const ok = true;');
+    assert.equal(findings.length, 1, `Expected 1 finding for ${filePath}`);
+    assert.match(findings[0], new RegExp(`Generic bucket filename "${expectedBaseName}"`));
+  }
+
+  const allowedPaths = [
+    'src/pages/da10/da1020/helpers/da1020-validate.ts',
+    'src/pages/da10/da1020/helpers/ship-payload.ts',
+    'src/lib/utils.ts',
+    'scripts/inject-rules.mjs',
+  ];
+  for (const filePath of allowedPaths) {
+    assert.deepEqual(
+      scanCleanCode(filePath, 'export const ok = true;'),
+      [],
+      `Expected no findings for ${filePath}`,
+    );
+  }
+});

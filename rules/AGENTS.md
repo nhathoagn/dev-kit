@@ -1,7 +1,7 @@
 # Dev-Kit Engineering Rules (ReactJS & TypeScript)
 
-- **Precedence:** Project rules (`AGENTS.md`, `CLAUDE.md`, linters) and Specs/CRs override `dev-kit` defaults; never block PRs for OSS differences when following project conventions or legacy parity (e.g., skipped FE unit tests, legacy forms).
-- **Severity Split:** Separate **Blocking** bugs (Spec/CR & BE mismatches, data loss, races, security/crashes) from **Non-blocking** notes (`prop drilling`, `inline type`, `duplicate logic`, refactors).
+- **Precedence:** Project rules (`AGENTS.md`, `CLAUDE.md`, linters) & Specs/CRs override `dev-kit`; never block PRs for project conventions or legacy parity (skipped FE tests, legacy forms).
+- **Severity Split:** Separate **Blocking** bugs (Spec/BE mismatches, data loss, races, crashes) from **Non-blocking** notes (`prop drilling`, `inline type`, `duplicate logic`, refactors).
 - **Code Review:** Pair `react-conventions`, `react-architecture` (boundaries/state/patterns), `react-testing-qa` (review protocol), + `design-system-ui` (UI PRs).
 
 ## 1. Architecture & Module Boundaries
@@ -15,9 +15,9 @@
 - Use TS strict mode, functional components, named exports (default only when router/framework requires).
 - Prefer `type` over `interface` (except external extends), union literals over `enum`, and `import type`.
 - Never silence diagnostics (`any`, `@ts-ignore`, `@ts-expect-error`, `eslint-disable`, `oxlint-disable`)—fix root cause.
-- Prefer handlers/derived values over `useEffect` (no `useWatch`/`useEffect` + skip-first-render refs) and reuse repo helpers/UI. Co-locate `applyX`/`clearX`, name cleanups `sanitizeOnSubmit`, guard stale lookups (abort/ticket + key), and single-flight writes.
+- Prefer handlers/derived values over `useEffect` (no `useWatch`/`useEffect` + skip-first-render refs); reuse repo helpers/UI. Co-locate `applyX`/`clearX`, name cleanups `sanitizeOnSubmit`, guard stale lookups & double writes.
 - Use flat `mode` unions over boolean flags, group `> 6–8` props (`screenData`, `screenFlags`, `actions`; no server data in Context/Zustand), isolate `useWatch`/popups inside private panel sub-components, and keep multi-step flows in one pure function.
-- Name by domain intent (`useShipRegister`, `unitPrice`), not layout (`bottomOrder`), empty words (`Manage`, `Process`, `Handler`, `Common`, `Misc`, `Data`), or BE/infra collisions; wrap magic codes in `UPPER_SNAKE` (`as const`) + predicates (`helpers/*-rules.ts`).
+- Name files/symbols by concrete action or domain (`da1020-validate.ts`, `useShipRegister`, `unitPrice`)—not layout, empty buckets (`*-rules`, `*-utils`, `*-helpers`, `Manage`, `Process`, `Handler`, `Common`, `Misc`, `Data`), redundant screen words, BE collisions, or copied legacy `*-rules` names; use `UPPER_SNAKE` (`as const`) + named predicates.
 - Enforce **SLAP** (1 abstraction level/unit), **Least Surprise** (`get*`/`is*`/`check*` never mutate), and **pragmatic DI** (pass volatile deps via props/params; decouple `DB -> Domain -> API -> UI`).
 - Keep comments terse (`//`, max 5 lines) for non-obvious **WHY** (invariants, workarounds) or a 3–5 line `index.tsx` signpost—never **WHAT**.
 
@@ -28,7 +28,7 @@
 
 ## 4. Verification & Safety Gates
 - Run scoped checks (package typecheck, changed-file lint, single test) rather than full-monorepo scans.
-- Test behavior via Testing Library (`getByRole`, `user-event`); when FE unit tests apply, add `*.test.ts` (business-sentence names) for branching `helpers/*-rules.ts` / `*-submit-plan.ts`.
+- Test behavior via Testing Library (`getByRole`, `user-event`); when FE tests apply, add `*.test.ts` (business-sentence names) for branching `helpers/` modules.
 - **Rule of Two:** If the same mechanism breaks after a second fix, stop patching and write a short state/contract table first.
 - Senior check before finishing: `nesting < 3`, low coupling, safe failures, unit-testable.
 - Stop and ask for explicit human approval before `git push` or destructive DB/migration commands.

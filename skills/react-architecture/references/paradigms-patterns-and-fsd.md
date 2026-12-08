@@ -48,7 +48,7 @@ Tier 1: PRINCIPLE & TECHNIQUE (Hygiene)      — How do we write one function, h
 - **DDD** defines bounded contexts and vertical slice boundaries.
 - **FSM** governs complex stateful lifecycles inside a slice.
 - **Reactive + Event-Driven** handles UI data subscriptions and decoupled cross-widget events.
-- **FP** powers pure business rules, validators, and data transformations (`helpers/*-rules.ts`).
+- **FP** powers pure business rules, validators, and data transformations (content-named pure modules under `helpers/`, e.g., `*-validate.ts`, `*-pricing.ts`, `*-payload.ts`).
 
 ---
 
@@ -123,7 +123,7 @@ Check how many apply to the module under design or planned refactor:
 - [ ] Components accept `> 6–8` ungrouped props (or stash server data in Context/Zustand to avoid passing props).
 - [ ] Hooks combine deep business `if/else` branching, `setValue` calls, and API requests in one body.
 - [ ] Helpers import React, mutate form state (`setValue`), or trigger API calls instead of staying pure (`a → b`).
-- [ ] Generic dumping-ground names exist (`utils`, `common`, `helpers`, `manager`, `handler`).
+- [ ] Generic dumping-ground names exist (`rules`, `utils`, `common`, `helpers`, `misc`, `manager`, `handler`, `process`, `data`).
 - [ ] Changing one form field risks breaking sibling fields (missing co-located `applyX` / `clearX` pairs).
 - [ ] Deleting one feature requires edits across 5–6 folders instead of removing 1 slice folder.
 - [ ] Stateful flows (`lock`, `submit`, `checkout`) juggle multiple independent boolean `useState` flags.
