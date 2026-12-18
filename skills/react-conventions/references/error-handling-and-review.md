@@ -35,6 +35,8 @@ apps / web shell (highest — composes everything)
   - **Code Honesty (Command-Query Separation):** Helpers named `isValid*`, `check*`, `can*`, `has*`, or `get*` must remain pure queries—never mutate arguments, component refs, or external state inside them; comments must match actual code behavior.
   - **Change Impact & SRP:** Keep changes isolated to the owning slice; avoid coupling unrelated flows or introducing silent regressions when modifying shared helpers.
   - **Constructive Review:** When flagging an issue during review, state the root cause and provide a concrete fix direction or minimal example.
+- **In-flight write & context-keyed state (Blocking):** A mutation response must never reset a form whose fields stayed editable during the write (silent keystroke loss)—require disable-during-write or response-merge. Row selection/expansion must be scoped to the visible context so a bulk action never applies to rows the current filter or page hides.
+- **Output encoding (Blocking):** User-controlled data exported to a format with an interpreter must be encoded for that interpreter—CSV/TSV cells leading with `=`, `+`, `-`, `@` need a `'` prefix even when already CSV-quoted; input validation at the boundary does not cover output injection.
 - **i18n & Security:**
   - Wrap all user-facing frontend copy in localization helpers (`t(...)`); avoid hardcoding raw UI strings when i18n is configured.
   - Never return secret fields (API keys, credentials, tokens) from API responses; use explicit field selection (`select` instead of blanket `include` in ORM queries) to avoid over-fetching and data leaks.

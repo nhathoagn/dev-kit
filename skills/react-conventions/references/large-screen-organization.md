@@ -13,6 +13,8 @@
 - **Guard against race conditions and mid-edit record switches:**
   - Every async lookup populating form fields must discard stale responses (request ticket / `AbortController` + active record key verification) when the user types a new code or switches records.
   - Wrap write and key-switch operations in single-flight protection (e.g., `useSingleFlight`).
+  - A mutation response must never overwrite edits the user typed after the mutation started: either disable inputs for the duration of the write, or merge the response into current state. Fields that stay editable during the write and are then reset by the response silently discard keystrokes—this is a data-loss bug, not a cosmetic one.
+  - State keyed to a view context (row selection, expansion, editing state) must be re-derived from or cleared on context change (filter, page, sort, record key). A bulk action that applies to an item the current view hides is a defect—scope the state by the visible-row key so a hidden row is never selected.
   - Explicitly define and handle behavior when `isDirty` is true and the user switches child records.
 
 ---
