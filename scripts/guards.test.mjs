@@ -186,6 +186,7 @@ test('inject-rules builds SessionStart additionalContext from rules/AGENTS.md', 
   assert.equal(res.hookSpecificOutput.hookEventName, 'SessionStart');
   assert.match(res.hookSpecificOutput.additionalContext, /Dev-Kit Engineering Rules/);
   assert.match(res.hookSpecificOutput.additionalContext, /Rule of Two/);
+  assert.doesNotMatch(res.hookSpecificOutput.additionalContext, /alwaysApply/);
   assert.deepEqual(buildRulesContext('/nonexistent/AGENTS.md'), {});
 });
 
@@ -198,7 +199,7 @@ test('inject-rules CLI handles SessionStart and malformed stdin', () => {
   assert.equal(badRes.hookSpecificOutput.hookEventName, 'SessionStart');
 });
 
-test('omp extension registers tool_call and delegates to dev-kit guards', () => {
+test('omp extension registers tool_call and delegates to dev-kit guards', async () => {
   const registered = [];
   devKitGuards({
     on(eventName, handler) {
@@ -209,25 +210,31 @@ test('omp extension registers tool_call and delegates to dev-kit guards', () => 
   assert.equal(registered[0][0], 'tool_call');
   assert.equal(registered[0][1], handleToolCall);
 
-  assert.equal(handleToolCall({ toolName: 'bash', input: { command: 'git status' } }), undefined);
-  assert.equal(handleToolCall({ toolName: 'edit', input: { path: 'src/app.tsx' } }), undefined);
-  assert.equal(
-    handleToolCall({
-      parentToolCallId: 'parent-1',
-      toolName: 'bash',
-      input: { command: 'git push --force origin main' },
-    }),
-    undefined,
-  );
+  assert.equal(await handleToolCall({ toolName: 'bash', input: { command: 'git status' } }), undefined);
+  assert.equal(await handleToolCall({ toolName: 'eval', input: { language: 'js', code: 'console.log("ok")' } }), undefined);
+  assert.equal(await handleToolCall({ toolName: 'edit', input: { path: 'src/app.tsx' } }), undefined);
+  const nestedForceBlock = await handleToolCall({
+    parentToolCallId: 'parent-1',
+    toolName: 'bash',
+    input: { command: 'git push --force origin main' },
+  });
+  assert.equal(nestedForceBlock.block, true);
 
-  const pushBlock = handleToolCall({
+  const evalForceBlock = await handleToolCall({
+    toolName: 'eval',
+    input: { language: 'js', code: 'await sh`git push --force origin main`' },
+  });
+  assert.equal(evalForceBlock.block, true);
+  assert.match(evalForceBlock.reason, /disallowed/);
+
+  const pushBlock = await handleToolCall({
     toolName: 'bash',
     input: { command: 'git push origin feat/x' },
   });
   assert.equal(pushBlock.block, true);
   assert.match(pushBlock.reason, /git push/);
 
-  const forceBlock = handleToolCall({
+  const forceBlock = await handleToolCall({
     toolName: 'bash',
     input: { command: 'git push --force origin main' },
   });
@@ -235,7 +242,7 @@ test('omp extension registers tool_call and delegates to dev-kit guards', () => 
   assert.match(forceBlock.reason, /disallowed/);
 
   for (const toolName of ['edit', 'write', 'ast_edit']) {
-    const genBlock = handleToolCall({
+    const genBlock = await handleToolCall({
       toolName,
       input: { path: 'src/routes.gen.ts' },
     });
@@ -243,11 +250,83 @@ test('omp extension registers tool_call and delegates to dev-kit guards', () => 
     assert.ok(genBlock.reason);
   }
 
-  const poBlock = handleToolCall({
+  const poBlock = await handleToolCall({
     toolName: 'edit',
     input: { file_path: 'src/locales/vi.po' },
   });
   assert.equal(poBlock.block, true);
+});
+
+test('omp extension uses confirmation UI for ask decisions', async () => {
+  const confirmCalls = [];
+  const approvingCtx = {
+    hasUI: true,
+    ui: {
+      async confirm(title, message) {
+        confirmCalls.push([title, message]);
+        return true;
+      },
+    },
+  };
+  assert.equal(
+    await handleToolCall(
+      { toolName: 'bash', input: { command: 'git push origin feat/x' } },
+      approvingCtx,
+    ),
+    undefined,
+  );
+  assert.equal(confirmCalls.length, 1);
+  assert.match(confirmCalls[0][0], /git push/);
+
+  assert.equal(
+    await handleToolCall(
+      { toolName: 'eval', input: { language: 'js', code: 'await sh`git push origin feat/x`' } },
+      approvingCtx,
+    ),
+    undefined,
+  );
+  assert.equal(confirmCalls.length, 2);
+  assert.match(confirmCalls[1][0], /git push/);
+  for (const code of ['await d.commit("git push origin feat/x")', 'await tool.bash({command: "git push origin feat/x"})']) {
+    assert.equal(await handleToolCall({ toolName: 'eval', input: { code } }, approvingCtx), undefined);
+  }
+  assert.equal(confirmCalls.length, 2);
+  const chained = await handleToolCall({
+    toolName: 'eval', input: { code: 'await sh`git push origin feat/x`; await sh`git push -f origin main`' },
+  }, approvingCtx);
+  assert.match(chained.reason, /disallowed/);
+  assert.equal(confirmCalls.length, 2);
+
+  const rejectingCtx = {
+    hasUI: true,
+    ui: {
+      async confirm() {
+        return false;
+      },
+    },
+  };
+  const rejected = await handleToolCall(
+    { toolName: 'edit', input: { path: 'src/routes.gen.ts' } },
+    rejectingCtx,
+  );
+  assert.equal(rejected.block, true);
+  assert.match(rejected.reason, /rejected/);
+
+  let denyConfirmations = 0;
+  const denied = await handleToolCall(
+    { toolName: 'bash', input: { command: 'git push --force origin main' } },
+    {
+      hasUI: true,
+      ui: {
+        async confirm() {
+          denyConfirmations += 1;
+          return true;
+        },
+      },
+    },
+  );
+  assert.equal(denied.block, true);
+  assert.equal(denyConfirmations, 0);
 });
 
 function createTempGitRepo(t, initialBranch = 'main') {

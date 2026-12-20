@@ -5,12 +5,17 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_RULES_PATH = path.resolve(__dirname, '..', 'rules', 'AGENTS.md');
 
+export function stripRuleFrontmatter(text) {
+  const match = String(text ?? '').match(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/);
+  return match ? String(text).slice(match[0].length) : String(text ?? '');
+}
+
 /**
  * Build a Claude Code SessionStart payload injecting `rules/AGENTS.md` as additionalContext.
  */
 export function buildRulesContext(rulesPath = DEFAULT_RULES_PATH) {
   try {
-    const content = fs.readFileSync(rulesPath, 'utf8').trim();
+    const content = stripRuleFrontmatter(fs.readFileSync(rulesPath, 'utf8')).trim();
     if (!content) {
       return {};
     }

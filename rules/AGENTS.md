@@ -1,3 +1,7 @@
+---
+alwaysApply: true
+---
+
 # Dev-Kit Engineering Rules (ReactJS & TypeScript)
 
 - **Precedence:** Project rules (`AGENTS.md`, `CLAUDE.md`, linters) & Specs/CRs override `dev-kit`; never block PRs for project conventions or legacy parity (skipped FE tests, legacy forms).

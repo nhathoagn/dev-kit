@@ -75,11 +75,25 @@ Antigravity (`hooks.json`), Claude Code (`hooks/hooks.json`), and Oh-My-Pi (`ext
 - **`guard-git-push` (`PreToolUse` on `run_command` / `Bash`):**
   - Splits shell chains (`&&`, `||`, `;`, `|`, subshells), strips heredocs/redirections, and ignores commit messages (`-m`, `--message`, heredoc) so only actual `git push` commands are checked.
   - Blocks (`deny`) force-pushing (`--force`, `-f`, `--force-with-lease`, `+refspec`) to `main` / `master` (explicit target refspec or current/upstream branch when omitted).
-  - Forces confirmation (`force_ask` in Antigravity, `ask` in Claude Code) on any safe `git push`.
+  - Forces confirmation (`force_ask` in Antigravity, `ask` in Claude Code, native `ctx.ui.confirm` in omp) on any safe `git push`; non-interactive omp sessions still block because human approval is unavailable. Statically visible `git push` text inside omp eval cells is checked best-effort; dynamically hidden commands cannot be inspected.
 - **`guard-generated-files` (`PreToolUse` on `edit_file|write_file|replace_file_content|multi_replace_file_content` / `Edit|Write|MultiEdit`):**
-  - Prompts (`ask`) before editing auto-generated files (`*.gen.ts`, `*.gen.tsx`, `*logicType.ts`, `locales/generated/*`, `*.po`, `*/generated/*`).
+  - Prompts (`ask`, or native `ctx.ui.confirm` in omp) before editing auto-generated files (`*.gen.ts`, `*.gen.tsx`, `*logicType.ts`, `locales/generated/*`, `*.po`, `*/generated/*`).
 - **`inject-rules` (`SessionStart` in Claude Code `hooks/hooks.json`):**
   - Automatically injects `rules/AGENTS.md` into Claude Code sessions so both Antigravity (via native `rules/`) and Claude Code apply the rules without manual copying.
+
+---
+
+## Ownership With `fe-kit` And `evidence-guard`
+
+When the three plugins run in one flow, ownership is split rather than stacked:
+
+- `dev-kit` owns React/TS engineering conventions, generated-file safety, and human approval before `git push`.
+- `fe-kit` owns implementation, architecture and review.
+- `evidence-guard` owns executable verification receipts for commit/push/PR evidence.
+
+`dev-kit` works without either plugin. Push approval does not replace verification when `evidence-guard` is active. On omp, the adapter checks direct `sh` literals in eval and handles nested Bash calls at execution, not twice. Dynamic subprocesses and direct filesystem operations can escape these checks.
+
+`rules/AGENTS.md` carries omp rule frontmatter (`alwaysApply: true`) so omp discovers it through the conventional `rules/` plugin surface. Claude Code injection strips that frontmatter before adding the rule content to session context.
 
 ---
 
