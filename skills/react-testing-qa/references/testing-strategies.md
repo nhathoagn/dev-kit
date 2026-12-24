@@ -25,3 +25,19 @@ Before editing a failing Playwright/Cypress spec:
   - Run diff-scoped lint & format (`git diff --name-only`).
 - **Pre-commit React Health Gate (`plane` Pattern):**
   - Run `npx react-doctor@latest --verbose --diff` (when applicable) to check lint, accessibility, bundle size, and architecture regressions against a 0–100 score.
+
+## 4. Dependency-Category Seam Matrix & "Replace, Don't Layer"
+
+When testing a deepened module (see [deep-modules-and-seams.md](../../react-architecture/references/deep-modules-and-seams.md)), let the module's **dependency category** dictate where the seam lives and how tests cross it:
+
+| Dependency Category | Examples in React/TS | Seam & Adapter Strategy | How to Test |
+| :--- | :--- | :--- | :--- |
+| **1. In-process** | Pure calculators, reducers, state machines, Zod schemas, in-memory state | No external adapter needed | Test directly through the module's interface |
+| **2. Local-substitutable** | HTTP via MSW, `MemoryRouter`, in-memory storage, local DB stand-ins (PGLite) | Keep seam internal; do not expose a port solely for tests | Run the deep module against the local stand-in |
+| **3. Remote but owned** | Internal backend APIs, microservices, WebSocket gateways | Define a port at the seam (HTTP/WS adapter in prod, in-memory adapter in tests) | Exercise full module logic against the in-memory adapter |
+| **4. True external** | Stripe, Google Maps, Auth0, third-party analytics SDKs | Inject the external dependency as a port | Supply a minimal mock adapter at the seam |
+
+### Testing Strategy: Replace, Don't Layer
+- **The interface is the test surface:** Callers and tests cross the same seam. Assert on observable outcomes through the interface, never internal state or private helper calls.
+- **Delete obsolete shallow tests after deepening:** When shallow helpers or pass-through wrappers are collapsed into a deep module and covered by interface-level tests, delete the old implementation-coupled unit tests instead of layering both.
+- **Refactor survivability:** If an internal refactor breaks a test without changing observable behavior, that test is reaching *past* the interface — rewrite it at the seam.

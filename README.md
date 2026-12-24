@@ -16,13 +16,14 @@ Compatible with **Antigravity (`agy`)**, **Claude Code (`claude`)**, and **Oh-My
 - `hooks/hooks.json` — Claude Code lifecycle hooks (`PreToolUse` safety guards)
 - `rules/AGENTS.md` — Consolidated always-on house rules (< 4 KB)
 - `scripts/` — Guard scripts (`guard-git-push.mjs`, `guard-generated-files.mjs`) + `node --test` suite
-- `skills/` — 6 progressive-disclosure skills + ready-to-use linter/template resources & 861-file OSS reference compendium:
-  1. `react-architecture` — 4-tier paradigm/FSD/pattern map, decision tree, 3 blueprints, 15-repo maps, vertical slices, monorepo tooling
+- `skills/` — 7 progressive-disclosure skills + ready-to-use linter/template resources & 861-file OSS reference compendium:
+  1. `react-architecture` — 4-tier paradigm/FSD/pattern map, deep modules & seam discipline, decision tree, 3 blueprints, 15-repo maps, vertical slices, monorepo tooling
   2. `react-conventions` — TS 5.x + React house rules, anti-patterns, ESLint/Oxlint/Biome boundary templates
   3. `design-system-ui` — Component selection, semantic tokens, portal/overlay checks
-  4. `react-testing-qa` — Behavior-first RTL, Playwright E2E, `react-doctor`, runtime plugin checks
-  5. `agent-rules-authoring` — 4-tier `AGENTS.md` / scoped rules / skills / hooks design + starter template
-  6. `oss-benchmark-lookup` — Full catalog & notes of all 861 agent/rule/skill/doc files across 15 repos
+  4. `react-testing-qa` — Behavior-first RTL, dependency-category seam testing (*replace, don't layer*), Playwright E2E, `react-doctor`, runtime plugin checks
+  5. `react-arch-audit` — Proactive hot-spot architecture scan (`git log`), visual before/after HTML report, grilling loop, and parallel *Design It Twice* interface exploration
+  6. `agent-rules-authoring` — 4-tier `AGENTS.md` / scoped rules / skills / hooks design + starter template
+  7. `oss-benchmark-lookup` — Full catalog & notes of all 861 agent/rule/skill/doc files across 15 repos
 
 ---
 
