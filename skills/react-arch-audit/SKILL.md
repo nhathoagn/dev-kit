@@ -59,8 +59,8 @@ Once the user picks a candidate, walk the decision tree before writing code:
 - Clarify constraints, invariants, ordering rules, error modes, dependency category, seam placement, and which old shallow tests will be deleted under **replace, don't layer** ([testing-strategies.md](../react-testing-qa/references/testing-strategies.md)).
 - **Inline side effects as decisions crystallize:**
   - If a new domain concept is named or sharpened and `GLOSSARY.md` exists (or the user wants one), update `GLOSSARY.md`.
-  - If the user rejects a candidate for a durable architectural reason, offer to record a short ADR so future audits do not re-suggest it.
+  - If the user rejects or defers a candidate for a durable architectural reason, offer to record a short ADR with its **ceiling** (the concrete threshold—e.g. screen count, row count, load—where the ADR expires and future audits should reopen it).
 - **Explore alternative interfaces (`Design It Twice`):**
-  - When the chosen module is a shared primitive, complex hook, or high-leverage seam, follow [design-it-twice.md](./references/design-it-twice.md) to spawn 3+ parallel sub-agents under contrasting design constraints, compare on **depth**, **locality**, and **seam placement**, and give one concrete recommendation (or hybrid).
+  - Skip this step when the fix is a straightforward deletion or collapse. When the chosen module is a shared primitive, complex hook, or high-leverage seam, follow [design-it-twice.md](./references/design-it-twice.md) to spawn 3+ parallel sub-agents under contrasting design constraints, compare on **depth**, **locality**, and **seam placement**, and give one concrete recommendation (or hybrid).
 - **Handoff to implementation:**
   - Once the user approves a refactor direction, execute edits under the repo's verification workflow; if `fe-kit` is active, hand off implementation to `fe-kit`'s edit gates (`Runtime owner`, `Decision`, `Interface depth` / `posd-checklist`) and close with `convergence-gate`.
